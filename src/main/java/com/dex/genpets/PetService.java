@@ -102,8 +102,6 @@ public final class PetService implements Listener {
     private final Map<UUID, Long> ccImmune = new HashMap<>();
     /** cube -> [multiplier, until ms] of a Bankrat. */
     private final Map<CubePos, double[]> boosts = new HashMap<>();
-    /** cube -> no new Bankrat before (ms). */
-    private final Map<CubePos, Long> cubeCooldown = new HashMap<>();
 
     public PetService(GenPetsPlugin plugin) {
         this.plugin = plugin;
@@ -282,7 +280,6 @@ public final class PetService implements Listener {
         lockPet.keySet().removeIf(u -> !lockUntil.containsKey(u));
         ccImmune.values().removeIf(until -> until <= now);
         boosts.values().removeIf(b -> b[1] <= now);
-        cubeCooldown.values().removeIf(until -> until <= now);
     }
 
     private void error(Player p) {
@@ -455,17 +452,8 @@ public final class PetService implements Listener {
                     error(p);
                     return false;
                 }
-                CubePos cube = GenMenuApi.cubeOf(at);
-                long now = System.currentTimeMillis();
-                Long next = cubeCooldown.get(cube);
-                if (next != null && next > now) {
-                    plugin.send(p, "cube-cooldown", "seconds", (next - now + 999) / 1000);
-                    error(p);
-                    return false;
-                }
-                boosts.put(cube, new double[]{pet.num("multiplier", 10), now + (long) (seconds * 1000)});
-                // the whole team shares it: no chaining Bankrats in one cube
-                cubeCooldown.put(cube, now + (long) (pet.num("cube-cooldown", 600) * 1000));
+                boosts.put(GenMenuApi.cubeOf(at), new double[]{pet.num("multiplier", 5),
+                        System.currentTimeMillis() + (long) (seconds * 1000)});
                 p.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, at.clone().add(0, 1, 0), 40, 1.5, 1, 1.5, 0);
                 p.getWorld().playSound(at, Sound.ENTITY_PLAYER_LEVELUP, 1f, 2f);
             }

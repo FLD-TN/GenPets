@@ -68,7 +68,6 @@ messages:
   cc-immune: '&#FF6B6B✘ Kẻ địch quanh đây đang miễn khống chế'
   own-cube: '&#FF6B6B✘ Phải đứng trong cube của clan mình'
   # %seconds%
-  cube-cooldown: '&#FF6B6B✘ Cube này vừa được Bankrat tăng drop. Thử lại sau &f%seconds% giây'
   enemy-cube: '&#FF6B6B✘ Không dùng pet này trong cube của team khác được'
   spawn: '&#FF6B6B✘ Không dùng được kỹ năng này ở spawn'
   # %box% %name%
@@ -116,16 +115,14 @@ pets:
     material: RABBIT_SPAWN_EGG
     texture: ''
     ability: drop-boost
-    multiplier: 10
+    # cân bằng: Pika x10 -> x5
+    multiplier: 5
     seconds: 30
     cooldown: 180
-    # cân bằng: 1 cube chỉ được Bankrat 1 lần mỗi 10 phút (cả team chung), không nối x10 liên tục
-    cube-cooldown: 600
     lore:
       - '&fGives &ax%multiplier% generator drops'
       - '&fin the cube you are standing in'
       - '&ffor &e%seconds%s&f.'
-      - '&7A cube can be boosted once every 10m.'
   blasttail:
     name: '&#7FDBFFBlasttail'
     material: BREEZE_SPAWN_EGG
