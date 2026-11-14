@@ -444,6 +444,8 @@ public final class PetService implements Listener {
             list = ccTargets(list, seconds);
             if (list.isEmpty()) return allImmune(p);
         }
+        // players the ability lands on go into combat with the user (GenCombat / GenCore)
+        List<Player> hit = new ArrayList<>(list);
         switch (ability) {
             case DROP_BOOST -> {
                 UUID clan = GenMenuApi.clanOf(p.getUniqueId());
@@ -533,6 +535,8 @@ public final class PetService implements Listener {
                 }
                 if (target == null) return allImmune(p);
                 ccTargets(List.of(target), seconds);
+                hit.clear();
+                hit.add(target);
                 Material m = Material.matchMaterial(pet.str("block", "IRON_BARS"));
                 int half = Math.max(1, pet.integer("size", 1));
                 Block c = target.getLocation().getBlock();
@@ -563,6 +567,7 @@ public final class PetService implements Listener {
                 p.getWorld().playSound(at, Sound.ENTITY_SPIDER_AMBIENT, 1f, 0.8f);
             }
         }
+        for (Player o : hit) GenMenuApi.combatHit(p, o);
         return true;
     }
 
