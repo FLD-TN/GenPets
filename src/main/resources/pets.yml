@@ -33,6 +33,13 @@ item:
 
 # Tab "Pets" trong menu tổng (/pets)
 menu:
+  # Tab (7 chữ / hàng, 5 hàng): O = pet trong túi
+  layout:
+    - 'OOOOOOO'
+    - 'OOOOOOO'
+    - 'OOOOOOO'
+    - 'OOOOOOO'
+    - 'OOOOOOO'
   group: loadout
   title: 'Your Pets'
   icon:

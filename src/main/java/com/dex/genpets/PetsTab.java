@@ -78,7 +78,8 @@ public final class PetsTab implements MenuTab {
 
     @Override
     public int pages(Player viewer) {
-        return Math.max(1, (owned(viewer).size() + CONTENT - 1) / CONTENT);
+        int per = Math.max(1, com.dex.gencore.gui.Layout.tab(cfg(), "menu").count('O'));
+        return Math.max(1, (owned(viewer).size() + per - 1) / per);
     }
 
     @Override
@@ -91,13 +92,14 @@ public final class PetsTab implements MenuTab {
             meta.displayName(Text.color(cfg().str("menu.empty.name", "&cNo pets")));
             meta.lore(Text.color(cfg().list("menu.empty.lore")));
             it.setItemMeta(meta);
-            pane.content(17, it, null);
+            pane.content(com.dex.gencore.gui.Layout.tab(cfg(), "menu").middle('O'), it, null);
             return;
         }
-        for (int i = 0; i < CONTENT; i++) {
-            int index = page * CONTENT + i;
+        int[] cells = com.dex.gencore.gui.Layout.tab(cfg(), "menu").all('O');
+        for (int i = 0; i < cells.length; i++) {
+            int index = page * cells.length + i;
             if (index >= all.size()) break;
-            pane.content(i, all.get(index), null);
+            pane.content(cells[i], all.get(index), null);
         }
     }
 }
