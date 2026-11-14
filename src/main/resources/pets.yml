@@ -1,35 +1,33 @@
 # GenPets - pets.yml: Inventory Pets (Pika). Cầm pet + chuột phải = dùng kỹ năng, rồi hồi chiêu.
 # Pika: "each pet includes limited uses, special abilities, and cooldowns" - mỗi pet có số lần dùng, hết lần thì pet mất.
-# Lên cấp bằng XP mỗi lần dùng (riêng server mình, Pika không công bố cách lên cấp), cấp cao thì mạnh hơn.
-# Lệnh: /pets (pet trong túi + hồi chiêu), /genpets give <người> <pet> [cấp] [số], /genpets box <người> <hộp> [số].
+# Lệnh: /pets (pet trong túi + hồi chiêu), /genpets give <người> <pet> [số], /genpets box <người> <hộp> [số].
 #
 # ability: drop-boost | knockback | ignite | launch | freeze | team-effect | self-effect | lightning | enemy-effect | jail | web
-# Số theo cấp: <khoá> + <khoá>-per-level * (cấp - 1)  (radius, seconds, cooldown, multiplier, power, damage, size)
-# effects: "tên level giây" (giây cộng thêm seconds-per-level mỗi cấp). damage: máu (2 = 1 tim).
-# uses: số lần dùng (0 = không giới hạn; không ghi = item.default-uses). texture: base64 đầu, trống = material.
-# Placeholder lore: %radius% %seconds% %cooldown% %multiplier% %damage% (tim) %size% %level% %max% %xp% %need% %uses% %max_uses%
+# radius (block), seconds (thời gian tác dụng), cooldown (giây hồi riêng của pet), damage (máu, 2 = 1 tim),
+# effects: "tên level giây", uses: số lần dùng (0 = không giới hạn; không ghi = item.default-uses),
+# lock: giây không dùng được pet KHÁC sau pet này (không ghi = max(thời gian tác dụng, rules.min-lock-seconds)),
+# deny-in-enemy-cube: không dùng trong cube của team khác. texture: base64 đầu, trống = material.
+# Placeholder lore: %radius% %seconds% %cooldown% %lock% %multiplier% %damage% (tim) %uses% %max_uses%
+# Kỹ năng đánh địch theo luật PvP của GenCore: không ở spawn, không trong pha Peace ở world base.
 
-levels:
-  # XP cần để lên cấp 2, 3, 4, 5 (cấp tối đa = số mục + 1)
-  xp: [10, 25, 50, 100]
-  xp-per-use: 1
+rules:
+  # Dùng 1 pet thì các pet khác bị khoá ít nhất ngần này giây (hoặc tới khi tác dụng của nó hết)
+  min-lock-seconds: 5
+  # Sau khi bị đóng băng / nhốt lồng / dính mạng nhện: miễn 3 thứ đó thêm ngần này giây (không bị team nối khống chế)
+  cc-immunity-seconds: 8
 
 item:
-  name: '%name% &7[Lv. %level%]'
+  name: '%name%'
   # Pika không công bố số lần dùng: số tạm, chỉnh theo kinh tế server
   default-uses: 25
   lore-top:
     - '&7Inventory Pet'
     - ''
-  lore-level:
-    - '&fLevel: &a%level%&7/%max%'
-    - '&fXP: &b%xp%&7/%need%'
-  lore-level-max:
-    - '&fLevel: &a%level% &7(Max)'
   lore-uses:
     - '&fUses: &e%uses%&7/%max_uses%'
   lore-bottom:
     - '&fCooldown: &a%cooldown%'
+    - '&fOther pets locked: &6%lock%'
     - ''
     - '&e▸ Right Click to use!'
 
@@ -47,6 +45,8 @@ menu:
       - '&e▸ Click to view'
   ready: '&aReady to use'
   cooling: '&cCooldown: &f%time%'
+  # %name% pet đang giữ khoá, %time%
+  locked: '&6%name% &6is active: &f%time%'
   empty:
     material: BARRIER
     name: '&cNo pets'
@@ -57,15 +57,19 @@ menu:
 messages:
   # %name%
   used: '&#7CFC9A✔ %name% &#7CFC9Ađã dùng kỹ năng'
-  # %name% %level%
-  level-up: '&#FFD166%name% &#FFD166đã lên cấp &f%level%'
   # %name%
   worn-out: '&#FF6B6B✘ %name% &#FF6B6Bđã hết lượt dùng'
   # %seconds%
   cooldown: '&#FF6B6B✘ Pet đang hồi chiêu. Thử lại sau &f%seconds% giây'
+  # %name% pet đang có tác dụng, %seconds%
+  locked: '&#FF6B6B✘ %name% &#FF6B6Bđang có tác dụng, chưa dùng pet khác được. Thử lại sau &f%seconds% giây'
   # %radius%
-  no-target: '&#FF6B6B✘ Không có kẻ địch nào trong &f%radius% &#FF6B6Bblock'
+  no-target: '&#FF6B6B✘ Không có kẻ địch nào đánh được trong &f%radius% &#FF6B6Bblock'
+  cc-immune: '&#FF6B6B✘ Kẻ địch quanh đây đang miễn khống chế'
   own-cube: '&#FF6B6B✘ Phải đứng trong cube của clan mình'
+  # %seconds%
+  cube-cooldown: '&#FF6B6B✘ Cube này vừa được Bankrat tăng drop. Thử lại sau &f%seconds% giây'
+  enemy-cube: '&#FF6B6B✘ Không dùng pet này trong cube của team khác được'
   spawn: '&#FF6B6B✘ Không dùng được kỹ năng này ở spawn'
   # %box% %name%
   box-opened: '&#7CFC9A✔ %box% &#7CFC9Ara &f%name%'
@@ -98,11 +102,14 @@ boxes:
       frostwyrm: 8
       ironback-turtle: 10
       phantom-lynx: 8
-      thunderfox: 10
+      thunderfox: 8
       toxifly: 12
-      trapjaw: 6
+      trapjaw: 8
       trap-spider: 10
 
+# Số Pika (ảnh): Bankrat x10 30s / 3m, Blasttail 6 block / 5m, Blazehound 10 block 10s / 3m, Cloudling / 1m,
+# Frostwyrm 6 block / 3m30s, Ironback 15 block 20s / 2m, Phantom Lynx 30s / 5m, Thunderfox 10 block / 45s,
+# Toxifly 8 block 2s / 1m, Trapjaw 15s / 5m, Trap Spider / 2m30s. Chỗ khác Pika ghi "cân bằng" bên cạnh.
 pets:
   bankrat:
     name: '&#FFD700Bankrat'
@@ -111,12 +118,14 @@ pets:
     ability: drop-boost
     multiplier: 10
     seconds: 30
-    seconds-per-level: 5
     cooldown: 180
+    # cân bằng: 1 cube chỉ được Bankrat 1 lần mỗi 10 phút (cả team chung), không nối x10 liên tục
+    cube-cooldown: 600
     lore:
       - '&fGives &ax%multiplier% generator drops'
       - '&fin the cube you are standing in'
       - '&ffor &e%seconds%s&f.'
+      - '&7A cube can be boosted once every 10m.'
   blasttail:
     name: '&#7FDBFFBlasttail'
     material: BREEZE_SPAWN_EGG
@@ -124,7 +133,6 @@ pets:
     ability: knockback
     radius: 6
     power: 1.6
-    power-per-level: 0.2
     cooldown: 300
     lore:
       - '&fKnocks back all enemies'
@@ -134,9 +142,9 @@ pets:
     material: BLAZE_SPAWN_EGG
     texture: ''
     ability: ignite
-    radius: 10
-    seconds: 10
-    seconds-per-level: 1
+    # cân bằng: Pika 10 block 10 giây (lửa bỏ qua giáp: ~5 tim lên mọi kẻ địch) -> 8 block 6 giây
+    radius: 8
+    seconds: 6
     cooldown: 180
     lore:
       - '&fSets all enemies within'
@@ -147,12 +155,14 @@ pets:
     texture: ''
     ability: launch
     power: 1.8
-    seconds: 8
-    seconds-per-level: 1
-    cooldown: 60
+    # cân bằng: rơi chậm 8 -> 5 giây, hồi 1 -> 1m30s, không dùng trong cube team khác (bay qua tường thủ)
+    seconds: 5
+    cooldown: 90
+    deny-in-enemy-cube: true
     lore:
       - '&fLaunches you into the air,'
       - '&fthen you float down slowly.'
+      - '&7Not usable in enemy cubes.'
   frostwyrm:
     name: '&#A0E7FFFrostwyrm'
     material: STRAY_SPAWN_EGG
@@ -160,7 +170,6 @@ pets:
     ability: freeze
     radius: 6
     seconds: 3
-    seconds-per-level: 0.5
     cooldown: 210
     lore:
       - '&fFreezes all enemies within'
@@ -172,7 +181,6 @@ pets:
     ability: team-effect
     radius: 15
     effects: ['resistance 1 20']
-    seconds-per-level: 2
     cooldown: 120
     lore:
       - '&fGives Resistance to your team'
@@ -183,7 +191,6 @@ pets:
     texture: ''
     ability: self-effect
     effects: ['invisibility 1 30']
-    seconds-per-level: 5
     cooldown: 300
     lore:
       - '&fMakes you invisible for &e30s&f.'
@@ -192,11 +199,11 @@ pets:
     material: FOX_SPAWN_EGG
     texture: ''
     ability: lightning
-    radius: 10
+    # cân bằng: Pika 10 block / 45 giây (2 tim + cháy lên mọi kẻ địch, quá dày) -> 8 block / 1m30s, cháy 3 giây
+    radius: 8
     damage: 4
-    damage-per-level: 1
-    seconds: 4
-    cooldown: 45
+    seconds: 3
+    cooldown: 90
     lore:
       - '&fStrikes lightning on all enemies'
       - '&fwithin &e%radius% blocks&f, dealing'
@@ -207,35 +214,34 @@ pets:
     texture: ''
     ability: enemy-effect
     radius: 8
-    effects: ['poison 2 2']
-    seconds-per-level: 1
-    cooldown: 60
+    # cân bằng: Pika Poison 2 giây (gần như không mất máu) -> Poison I 6 giây (~2 tim), hồi 1 -> 1m15s
+    effects: ['poison 1 6']
+    cooldown: 75
     lore:
       - '&fPoisons all enemies within'
-      - '&e%radius% blocks&f.'
+      - '&e%radius% blocks &ffor &e6s&f.'
   trapjaw:
     name: '&#C0C0C0Trapjaw'
     material: WOLF_SPAWN_EGG
     texture: ''
     ability: jail
     radius: 8
-    seconds: 15
+    # cân bằng: Pika 15 giây (bị nhốt giữa trận gần như chết) -> 6 giây
+    seconds: 6
     size: 1
-    size-per-level: 0.5
     block: IRON_BARS
     cooldown: 300
     lore:
       - '&fSummons a jail around the nearest'
       - '&fenemy within &e%radius% blocks &ffor &e%seconds%s&f.'
-      - '&fThe jail grows with the pet level.'
   trap-spider:
     name: '&#8B4513Trap Spider'
     material: SPIDER_SPAWN_EGG
     texture: ''
     ability: web
     radius: 6
-    seconds: 5
-    seconds-per-level: 1
+    # cân bằng: 5 -> 3 giây (mọi kẻ địch trong tầm)
+    seconds: 3
     cooldown: 150
     lore:
       - '&fTraps all enemies within'

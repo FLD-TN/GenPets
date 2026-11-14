@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * /genpets give &lt;player&gt; &lt;pet&gt; [level] [amount], /genpets box &lt;player&gt; &lt;box&gt; [amount],
+ * /genpets give &lt;player&gt; &lt;pet&gt; [amount], /genpets box &lt;player&gt; &lt;box&gt; [amount],
  * /genpets reload. give and box work from the console (crates, Gold Shop, kits).
  */
 public final class AdminCommand implements TabExecutor {
@@ -50,7 +50,7 @@ public final class AdminCommand implements TabExecutor {
             }
             case "give", "box" -> {
                 if (a.length < 3) {
-                    say(s, "&#FF6B6B✘ /" + label + " give <người> <pet> [cấp] [số]  |  /" + label + " box <người> <hộp> [số]");
+                    say(s, "&#FF6B6B✘ /" + label + " give <người> <pet> [số]  |  /" + label + " box <người> <hộp> [số]");
                     return true;
                 }
                 Player target = Bukkit.getPlayerExact(a[1]);
@@ -60,10 +60,9 @@ public final class AdminCommand implements TabExecutor {
                 }
                 List<ItemStack> items = new ArrayList<>();
                 if (sub.equals("give")) {
-                    int level = a.length > 3 ? num(a[3], 1) : 1;
-                    int n = Math.max(1, Math.min(36, a.length > 4 ? num(a[4], 1) : 1));
+                    int n = Math.max(1, Math.min(36, a.length > 3 ? num(a[3], 1) : 1));
                     for (int i = 0; i < n; i++) {
-                        ItemStack it = plugin.pets().item(a[2], level);
+                        ItemStack it = plugin.pets().item(a[2]);
                         if (it != null) items.add(it);
                     }
                 } else {
@@ -82,7 +81,7 @@ public final class AdminCommand implements TabExecutor {
                 say(s, "&#7CFC9A✔ Đã phát &f" + a[2] + " &#7CFC9Acho &f" + target.getName());
             }
             default -> {
-                say(s, "&#FFD166/" + label + " give <người> <pet> [cấp] [số] &7- phát pet");
+                say(s, "&#FFD166/" + label + " give <người> <pet> [số] &7- phát pet");
                 say(s, "&#FFD166/" + label + " box <người> <hộp> [số] &7- phát Pet Box");
                 say(s, "&#FFD166/" + label + " reload &7- tải lại pets.yml");
             }

@@ -9,7 +9,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * GenPets: Pika inventory pets. Right click a pet = its ability, then a cooldown; every pet has limited uses
- * (Pika Random Pet Box: "each pet includes limited uses, special abilities, and cooldowns") and levels up with use.
+ * (Pika Random Pet Box: "each pet includes limited uses, special abilities, and cooldowns"). While one pet's effect
+ * lasts no other pet can be used.
  * Pets come from Pet Boxes (Pet Class, Gold Shop, crates). Everything in pets.yml.
  */
 public final class GenPetsPlugin extends JavaPlugin {

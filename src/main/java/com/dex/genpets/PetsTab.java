@@ -58,10 +58,17 @@ public final class PetsTab implements MenuTab {
             ItemMeta meta = shown.getItemMeta();
             List<Component> lore = meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
             long left = plugin.pets().cooldownLeft(viewer, id);
+            long lock = plugin.pets().lockLeft(viewer);
             lore.add(Component.empty());
-            lore.add(Text.color(left > 0
-                    ? Text.fill(cfg().str("menu.cooling", "&cCooldown: &f%time%"), "time", PetService.time(left))
-                    : cfg().str("menu.ready", "&aReady to use")));
+            if (left > 0) {
+                lore.add(Text.color(Text.fill(cfg().str("menu.cooling", "&cCooldown: &f%time%"), "time",
+                        PetService.time(left))));
+            } else if (lock > 0) {
+                lore.add(Text.color(Text.fill(cfg().str("menu.locked", "&6Another pet is active: &f%time%"), "time",
+                        PetService.time(lock), "name", plugin.pets().name(plugin.pets().lockPet(viewer)))));
+            } else {
+                lore.add(Text.color(cfg().str("menu.ready", "&aReady to use")));
+            }
             meta.lore(lore);
             shown.setItemMeta(meta);
             out.add(shown);

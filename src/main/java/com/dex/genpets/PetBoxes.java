@@ -86,7 +86,7 @@ public final class PetBoxes implements Listener {
         for (int i = 0; i < rolls; i++) {
             String pet = roll(b);
             if (pet == null) continue;
-            ItemStack it = plugin.pets().item(pet, 1);
+            ItemStack it = plugin.pets().item(pet);
             if (it == null) continue;
             for (ItemStack left : p.getInventory().addItem(it).values()) {
                 p.getWorld().dropItemNaturally(p.getLocation(), left);

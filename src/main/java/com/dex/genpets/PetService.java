@@ -42,8 +42,16 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The pets ({@code pets.yml pets}): items, abilities, cooldowns, uses and levels. Level, XP and uses live on the
- * item; cooldowns per player and pet id (relogging does not reset them, a restart does).
+ * The pets ({@code pets.yml pets}): ability, cooldown and uses (Pika: "limited uses, special abilities, and
+ * cooldowns"). Uses live on the item. Rules against bursts:
+ * <ul>
+ *     <li>own cooldown per pet and player;</li>
+ *     <li>shared lock: while a pet's effect lasts ({@code lock}, at least {@code rules.min-lock-seconds}) no other
+ *     pet can be used;</li>
+ *     <li>hard crowd control (freeze, jail, web): the target is immune to it for {@code rules.cc-immunity-seconds}
+ *     after it ends, so a team cannot chain it on one player;</li>
+ *     <li>abilities on enemies follow GenCore's PvP rules (not in spawn, not in Peace in the base world).</li>
+ * </ul>
  */
 public final class PetService implements Listener {
 
@@ -70,24 +78,36 @@ public final class PetService implements Listener {
         /** A cage of blocks around the nearest enemy (Trapjaw). */
         JAIL,
         /** Cobwebs on enemies (Trap Spider). */
-        WEB
+        WEB;
+
+        boolean hardCc() {
+            return this == FREEZE || this == JAIL || this == WEB;
+        }
+
+        boolean onEnemies() {
+            return this == KNOCKBACK || this == IGNITE || this == FREEZE || this == LIGHTNING || this == ENEMY_EFFECT
+                    || this == JAIL || this == WEB;
+        }
     }
 
     private final GenPetsPlugin plugin;
     private final NamespacedKey idKey;
-    private final NamespacedKey levelKey;
-    private final NamespacedKey xpKey;
     private final NamespacedKey usesKey;
     /** player:pet -> cooldown end (ms). */
     private final Map<String, Long> cooldowns = new HashMap<>();
+    /** player -> [lock end ms] and the pet holding it. */
+    private final Map<UUID, Long> lockUntil = new HashMap<>();
+    private final Map<UUID, String> lockPet = new HashMap<>();
+    /** player -> end of their immunity to hard crowd control (ms). */
+    private final Map<UUID, Long> ccImmune = new HashMap<>();
     /** cube -> [multiplier, until ms] of a Bankrat. */
     private final Map<CubePos, double[]> boosts = new HashMap<>();
+    /** cube -> no new Bankrat before (ms). */
+    private final Map<CubePos, Long> cubeCooldown = new HashMap<>();
 
     public PetService(GenPetsPlugin plugin) {
         this.plugin = plugin;
         this.idKey = new NamespacedKey(plugin, "pet");
-        this.levelKey = new NamespacedKey(plugin, "level");
-        this.xpKey = new NamespacedKey(plugin, "xp");
         this.usesKey = new NamespacedKey(plugin, "uses");
     }
 
@@ -108,42 +128,9 @@ public final class PetService implements Listener {
         return p == null ? id : p.str("name", id);
     }
 
-    // ------------------------------------------------------------------ levels / uses
-
-    /** XP needed for the next level (levels.xp); max level = entries + 1. */
-    private List<Integer> xpTable() {
-        List<Integer> out = new ArrayList<>();
-        for (String s : cfg().list("levels.xp")) {
-            try {
-                out.add(Integer.parseInt(s.trim()));
-            } catch (NumberFormatException ignored) {
-            }
-        }
-        return out;
-    }
-
-    public int maxLevel() {
-        return xpTable().size() + 1;
-    }
-
-    private int intOf(ItemStack item, NamespacedKey key, int fallback) {
-        if (item == null || !item.hasItemMeta()) return fallback;
-        Integer v = item.getItemMeta().getPersistentDataContainer().get(key, PersistentDataType.INTEGER);
-        return v == null ? fallback : v;
-    }
-
-    int level(ItemStack item) {
-        return Math.max(1, Math.min(maxLevel(), intOf(item, levelKey, 1)));
-    }
-
     /** Uses of a fresh pet (0 = unlimited). */
     int maxUses(Cfg pet) {
         return Math.max(0, pet.integer("uses", cfg().integer("item.default-uses", 0)));
-    }
-
-    /** base + per-level * (level - 1). */
-    static double value(Cfg pet, String key, double fallback, int level) {
-        return pet.num(key, fallback) + pet.num(key + "-per-level", 0) * (level - 1);
     }
 
     static String time(long seconds) {
@@ -151,6 +138,27 @@ public final class PetService implements Listener {
         long s = seconds % 60;
         if (m == 0) return s + "s";
         return s == 0 ? m + "m" : m + "m " + s + "s";
+    }
+
+    /** How long the effect of a pet lasts: {@code seconds}, or the longest of its {@code effects}. */
+    private static double effectSeconds(Cfg pet) {
+        double s = pet.num("seconds", 0);
+        for (String line : pet.list("effects")) {
+            String[] p = line.trim().split("\\s+");
+            if (p.length > 2) {
+                try {
+                    s = Math.max(s, Double.parseDouble(p[2]));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+        return s;
+    }
+
+    /** Seconds no other pet can be used after this one: {@code lock}, else max(effect, rules.min-lock-seconds). */
+    double lockSeconds(Cfg pet) {
+        double min = cfg().num("rules.min-lock-seconds", 5);
+        return pet.has("lock") ? pet.num("lock", min) : Math.max(min, effectSeconds(pet));
     }
 
     // ------------------------------------------------------------------ items
@@ -164,58 +172,55 @@ public final class PetService implements Listener {
         return id(item) != null;
     }
 
+    private int uses(ItemStack item, int fallback) {
+        if (item == null || !item.hasItemMeta()) return fallback;
+        Integer v = item.getItemMeta().getPersistentDataContainer().get(usesKey, PersistentDataType.INTEGER);
+        return v == null ? fallback : v;
+    }
+
     /** A fresh pet (full uses). */
-    public ItemStack item(String id, int level) {
+    public ItemStack item(String id) {
         Cfg pet = pet(id);
-        return pet == null ? null : item(id, level, 0, maxUses(pet));
+        return pet == null ? null : item(id, maxUses(pet));
     }
 
     /** The pet item, null when the id is not in pets.yml. */
-    public ItemStack item(String id, int level, int xp, int uses) {
+    public ItemStack item(String id, int uses) {
         Cfg pet = pet(id);
         if (pet == null) return null;
-        int max = maxLevel();
-        level = Math.max(1, Math.min(max, level));
-        List<Integer> table = xpTable();
-        int need = level >= max ? 0 : table.get(level - 1);
         int maxUses = maxUses(pet);
-        Object[] ph = {"level", level, "max", max, "xp", xp, "need", need,
-                "uses", uses, "max_uses", maxUses,
-                "cooldown", time((long) value(pet, "cooldown", 60, level)),
-                "radius", Numbers.format(value(pet, "radius", 6, level)),
-                "seconds", Numbers.format(value(pet, "seconds", 5, level)),
-                "multiplier", Numbers.format(value(pet, "multiplier", 1, level)),
-                "damage", Numbers.format(value(pet, "damage", 0, level) / 2.0),
-                "size", (int) value(pet, "size", 1, level)};
+        Object[] ph = {"uses", uses, "max_uses", maxUses,
+                "cooldown", time((long) pet.num("cooldown", 60)),
+                "lock", time((long) Math.ceil(lockSeconds(pet))),
+                "radius", Numbers.format(pet.num("radius", 6)),
+                "seconds", Numbers.format(pet.num("seconds", 5)),
+                "multiplier", Numbers.format(pet.num("multiplier", 1)),
+                "damage", Numbers.format(pet.num("damage", 0) / 2.0)};
         List<String> lore = new ArrayList<>(Text.fill(cfg().list("item.lore-top"), ph));
         lore.addAll(Text.fill(pet.list("lore"), ph));
         lore.add("");
-        lore.addAll(Text.fill(cfg().list(level >= max ? "item.lore-level-max" : "item.lore-level"), ph));
         if (maxUses > 0) lore.addAll(Text.fill(cfg().list("item.lore-uses"), ph));
         lore.addAll(Text.fill(cfg().list("item.lore-bottom"), ph));
         Material m = Material.matchMaterial(pet.str("material", "EGG"));
         ItemStack item = Heads.head(pet.str("texture", ""), m == null ? Material.EGG : m);
         ItemMeta meta = item.getItemMeta();
-        meta.displayName(Text.color(Text.fill(cfg().str("item.name", "%name% &7[Lv. %level%]"),
-                "name", pet.str("name", id), "level", level)));
+        meta.displayName(Text.color(Text.fill(cfg().str("item.name", "%name%"), "name", pet.str("name", id))));
         meta.lore(Text.color(lore));
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
         PersistentDataContainer pdc = meta.getPersistentDataContainer();
         pdc.set(idKey, PersistentDataType.STRING, id);
-        pdc.set(levelKey, PersistentDataType.INTEGER, level);
-        pdc.set(xpKey, PersistentDataType.INTEGER, xp);
         pdc.set(usesKey, PersistentDataType.INTEGER, uses);
-        // one pet per slot: every pet keeps its own level and uses
+        // one pet per slot: every pet keeps its own uses
         meta.setMaxStackSize(1);
         item.setItemMeta(meta);
         return item;
     }
 
-    /** Every pet at level 1 (Item Library). */
+    /** Every pet (Item Library). */
     public List<ItemStack> libraryItems() {
         List<ItemStack> out = new ArrayList<>();
         for (String id : ids()) {
-            ItemStack it = item(id, 1);
+            ItemStack it = item(id);
             if (it != null) out.add(it);
         }
         return out;
@@ -223,7 +228,19 @@ public final class PetService implements Listener {
 
     /** Seconds until the player can use this pet again (0 = ready). */
     public long cooldownLeft(Player p, String id) {
-        Long until = cooldowns.get(p.getUniqueId() + ":" + id);
+        return left(cooldowns.get(p.getUniqueId() + ":" + id));
+    }
+
+    /** Seconds the shared lock still holds (0 = free). */
+    public long lockLeft(Player p) {
+        return left(lockUntil.get(p.getUniqueId()));
+    }
+
+    public String lockPet(Player p) {
+        return lockPet.get(p.getUniqueId());
+    }
+
+    private static long left(Long until) {
         long now = System.currentTimeMillis();
         return until == null || until <= now ? 0 : (until - now + 999) / 1000;
     }
@@ -261,7 +278,11 @@ public final class PetService implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         long now = System.currentTimeMillis();
         cooldowns.values().removeIf(until -> until <= now);
+        lockUntil.values().removeIf(until -> until <= now);
+        lockPet.keySet().removeIf(u -> !lockUntil.containsKey(u));
+        ccImmune.values().removeIf(until -> until <= now);
         boosts.values().removeIf(b -> b[1] <= now);
+        cubeCooldown.values().removeIf(until -> until <= now);
     }
 
     private void error(Player p) {
@@ -285,53 +306,60 @@ public final class PetService implements Listener {
             error(p);
             return;
         }
-        if (ability != Ability.SELF_EFFECT && ability != Ability.LAUNCH && GenMenuApi.inSpawn(p.getLocation())) {
+        long lock = lockLeft(p);
+        if (lock > 0) {
+            plugin.send(p, "locked", "name", name(lockPet(p)), "seconds", lock);
+            error(p);
+            return;
+        }
+        if (ability.onEnemies() && GenMenuApi.inSpawn(p.getLocation())) {
             plugin.send(p, "spawn");
             error(p);
             return;
         }
-        int level = level(item);
-        if (!run(p, pet, ability, level)) return;
-        cooldowns.put(p.getUniqueId() + ":" + id, System.currentTimeMillis()
-                + (long) (value(pet, "cooldown", 60, level) * 1000));
+        if (pet.bool("deny-in-enemy-cube", false) && inEnemyCube(p)) {
+            plugin.send(p, "enemy-cube");
+            error(p);
+            return;
+        }
+        if (!run(p, pet, ability)) return;
+        long now = System.currentTimeMillis();
+        cooldowns.put(p.getUniqueId() + ":" + id, now + (long) (pet.num("cooldown", 60) * 1000));
+        lockUntil.put(p.getUniqueId(), now + (long) (lockSeconds(pet) * 1000));
+        lockPet.put(p.getUniqueId(), id);
         GenMenuApi.addStat(p.getUniqueId(), "pet-used", 1);
         plugin.send(p, "used", "name", pet.str("name", id));
-        afterUse(p, item, id, pet, level);
+        spendUse(p, item, id, pet);
     }
 
-    /** -1 use (0 left = the pet is gone), +XP (a full bar = next level); the item in hand is replaced. */
-    private void afterUse(Player p, ItemStack item, String id, Cfg pet, int level) {
+    /** -1 use; 0 left = the pet is gone. The item in hand is replaced. */
+    private void spendUse(Player p, ItemStack item, String id, Cfg pet) {
         int maxUses = maxUses(pet);
-        int uses = intOf(item, usesKey, maxUses);
+        if (maxUses <= 0) return;
+        int uses = uses(item, maxUses) - 1;
         ItemStack hand = p.getInventory().getItemInMainHand();
         boolean inHand = id.equals(id(hand));
-        if (maxUses > 0) {
-            uses--;
-            if (uses <= 0) {
-                if (inHand) p.getInventory().setItemInMainHand(null);
-                plugin.send(p, "worn-out", "name", pet.str("name", id));
-                p.playSound(p.getLocation(), Sound.ENTITY_ITEM_BREAK, 1f, 1f);
-                return;
-            }
+        if (uses <= 0) {
+            if (inHand) p.getInventory().setItemInMainHand(null);
+            plugin.send(p, "worn-out", "name", pet.str("name", id));
+            p.playSound(p.getLocation(), Sound.ENTITY_ITEM_BREAK, 1f, 1f);
+            return;
         }
-        int max = maxLevel();
-        int xp = intOf(item, xpKey, 0);
-        if (level < max) {
-            xp += Math.max(1, cfg().integer("levels.xp-per-use", 1));
-            if (xp >= xpTable().get(level - 1)) {
-                level++;
-                xp = 0;
-                plugin.send(p, "level-up", "name", pet.str("name", id), "level", level);
-                p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1.4f);
-            }
-        }
-        ItemStack fresh = item(id, level, xp, uses);
+        ItemStack fresh = item(id, uses);
         if (fresh != null && inHand) p.getInventory().setItemInMainHand(fresh);
     }
 
     // ------------------------------------------------------------------ targets
 
-    /** Players around that are not of the team (alive, survival, not in spawn). */
+    /** In the cube of a team that is neither the player's nor an ally. */
+    private static boolean inEnemyCube(Player p) {
+        UUID owner = GenMenuApi.cubeOwner(p.getLocation());
+        if (owner == null) return false;
+        UUID mine = GenMenuApi.clanOf(p.getUniqueId());
+        return !owner.equals(mine) && !GenMenuApi.friendly(owner, mine);
+    }
+
+    /** Players around that are not of the team and can be fought now (GenCore PvP rules). */
     private List<Player> enemies(Player p, double radius) {
         List<Player> out = new ArrayList<>();
         UUID clan = GenMenuApi.clanOf(p.getUniqueId());
@@ -341,7 +369,7 @@ public final class PetService implements Listener {
                     || o.getGameMode() == GameMode.SPECTATOR) continue;
             if (o.getLocation().distanceSquared(p.getLocation()) > r2) continue;
             if (GenMenuApi.friendly(clan, GenMenuApi.clanOf(o.getUniqueId()))) continue;
-            if (GenMenuApi.inSpawn(o.getLocation())) continue;
+            if (!GenMenuApi.pvpAllowed(p, o)) continue;
             out.add(o);
         }
         return out;
@@ -360,21 +388,34 @@ public final class PetService implements Listener {
         return out;
     }
 
+    /** Hard crowd control: drops the immune targets; the others become immune until it ends + the immunity. */
+    private List<Player> ccTargets(List<Player> list, double seconds) {
+        long now = System.currentTimeMillis();
+        List<Player> out = new ArrayList<>();
+        for (Player o : list) {
+            Long until = ccImmune.get(o.getUniqueId());
+            if (until != null && until > now) continue;
+            out.add(o);
+        }
+        long immuneUntil = now + (long) ((seconds + cfg().num("rules.cc-immunity-seconds", 8)) * 1000);
+        for (Player o : out) ccImmune.put(o.getUniqueId(), immuneUntil);
+        return out;
+    }
+
     private static PotionEffectType effect(String key) {
         NamespacedKey k = NamespacedKey.fromString(key.toLowerCase(Locale.ROOT));
         return k == null ? null : Registry.EFFECT.get(k);
     }
 
-    /** "name level seconds" lines; seconds grow with seconds-per-level. */
-    private static void effects(Cfg pet, int level, List<Player> to) {
-        double extra = pet.num("seconds-per-level", 0) * (level - 1);
+    /** "name level seconds" lines. */
+    private static void effects(Cfg pet, List<Player> to) {
         for (String line : pet.list("effects")) {
             String[] s = line.trim().split("\\s+");
             PotionEffectType type = effect(s[0]);
             if (type == null) continue;
             try {
                 int amp = s.length > 1 ? Math.max(0, Integer.parseInt(s[1]) - 1) : 0;
-                int ticks = (int) (((s.length > 2 ? Double.parseDouble(s[2]) : 5) + extra) * 20);
+                int ticks = (int) ((s.length > 2 ? Double.parseDouble(s[2]) : 5) * 20);
                 for (Player o : to) o.addPotionEffect(new PotionEffect(type, ticks, amp));
             } catch (NumberFormatException ignored) {
             }
@@ -387,13 +428,25 @@ public final class PetService implements Listener {
         return false;
     }
 
+    private boolean allImmune(Player p) {
+        plugin.send(p, "cc-immune");
+        error(p);
+        return false;
+    }
+
     // ------------------------------------------------------------------ abilities
 
-    /** Runs the ability; false = nothing happened (no cooldown, no use, no XP). */
-    private boolean run(Player p, Cfg pet, Ability ability, int level) {
-        double radius = value(pet, "radius", 6, level);
-        double seconds = value(pet, "seconds", 5, level);
+    /** Runs the ability; false = nothing happened (no cooldown, no lock, no use spent). */
+    private boolean run(Player p, Cfg pet, Ability ability) {
+        double radius = pet.num("radius", 6);
+        double seconds = pet.num("seconds", 5);
         Location at = p.getLocation();
+        List<Player> list = ability.onEnemies() ? enemies(p, radius) : List.of();
+        if (ability.onEnemies() && list.isEmpty()) return noTarget(p, radius);
+        if (ability.hardCc() && ability != Ability.JAIL) {
+            list = ccTargets(list, seconds);
+            if (list.isEmpty()) return allImmune(p);
+        }
         switch (ability) {
             case DROP_BOOST -> {
                 UUID clan = GenMenuApi.clanOf(p.getUniqueId());
@@ -402,15 +455,22 @@ public final class PetService implements Listener {
                     error(p);
                     return false;
                 }
-                boosts.put(GenMenuApi.cubeOf(at), new double[]{value(pet, "multiplier", 10, level),
-                        System.currentTimeMillis() + (long) (seconds * 1000)});
+                CubePos cube = GenMenuApi.cubeOf(at);
+                long now = System.currentTimeMillis();
+                Long next = cubeCooldown.get(cube);
+                if (next != null && next > now) {
+                    plugin.send(p, "cube-cooldown", "seconds", (next - now + 999) / 1000);
+                    error(p);
+                    return false;
+                }
+                boosts.put(cube, new double[]{pet.num("multiplier", 10), now + (long) (seconds * 1000)});
+                // the whole team shares it: no chaining Bankrats in one cube
+                cubeCooldown.put(cube, now + (long) (pet.num("cube-cooldown", 600) * 1000));
                 p.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, at.clone().add(0, 1, 0), 40, 1.5, 1, 1.5, 0);
                 p.getWorld().playSound(at, Sound.ENTITY_PLAYER_LEVELUP, 1f, 2f);
             }
             case KNOCKBACK -> {
-                List<Player> list = enemies(p, radius);
-                if (list.isEmpty()) return noTarget(p, radius);
-                double power = value(pet, "power", 1.6, level);
+                double power = pet.num("power", 1.6);
                 for (Player o : list) {
                     Vector v = o.getLocation().toVector().subtract(at.toVector()).setY(0);
                     if (v.lengthSquared() < 0.01) v = new Vector(0, 0, 1);
@@ -420,8 +480,6 @@ public final class PetService implements Listener {
                 p.getWorld().playSound(at, Sound.ENTITY_WIND_CHARGE_WIND_BURST, 1f, 0.8f);
             }
             case IGNITE -> {
-                List<Player> list = enemies(p, radius);
-                if (list.isEmpty()) return noTarget(p, radius);
                 for (Player o : list) {
                     o.setFireTicks(Math.max(o.getFireTicks(), (int) (seconds * 20)));
                     o.getWorld().spawnParticle(Particle.FLAME, o.getLocation().add(0, 1, 0), 20, 0.3, 0.6, 0.3, 0.02);
@@ -429,14 +487,12 @@ public final class PetService implements Listener {
                 p.getWorld().playSound(at, Sound.ENTITY_BLAZE_SHOOT, 1f, 1f);
             }
             case LAUNCH -> {
-                p.setVelocity(p.getVelocity().setY(value(pet, "power", 1.8, level)));
+                p.setVelocity(p.getVelocity().setY(pet.num("power", 1.8)));
                 p.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, (int) (seconds * 20), 0));
                 p.getWorld().spawnParticle(Particle.CLOUD, at, 30, 0.5, 0.2, 0.5, 0.05);
                 p.getWorld().playSound(at, Sound.ENTITY_BREEZE_JUMP, 1f, 1f);
             }
             case FREEZE -> {
-                List<Player> list = enemies(p, radius);
-                if (list.isEmpty()) return noTarget(p, radius);
                 int ticks = (int) (seconds * 20);
                 for (Player o : list) {
                     o.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, ticks, 6));
@@ -448,22 +504,20 @@ public final class PetService implements Listener {
                 p.getWorld().playSound(at, Sound.BLOCK_GLASS_BREAK, 1f, 0.6f);
             }
             case TEAM_EFFECT -> {
-                List<Player> list = team(p, radius);
-                effects(pet, level, list);
-                for (Player o : list) {
+                List<Player> mates = team(p, radius);
+                effects(pet, mates);
+                for (Player o : mates) {
                     o.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, o.getLocation().add(0, 1, 0), 15, 0.3, 0.6, 0.3, 0.1);
                 }
                 p.getWorld().playSound(at, Sound.ITEM_ARMOR_EQUIP_NETHERITE, 1f, 0.8f);
             }
             case SELF_EFFECT -> {
-                effects(pet, level, List.of(p));
+                effects(pet, List.of(p));
                 p.getWorld().spawnParticle(Particle.WITCH, at.clone().add(0, 1, 0), 30, 0.4, 0.8, 0.4, 0);
                 p.getWorld().playSound(at, Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 1f, 1f);
             }
             case LIGHTNING -> {
-                List<Player> list = enemies(p, radius);
-                if (list.isEmpty()) return noTarget(p, radius);
-                double damage = value(pet, "damage", 4, level);
+                double damage = pet.num("damage", 4);
                 for (Player o : list) {
                     // the bolt is only a show: damage and fire are given here (no block fires, no chain hits)
                     o.getWorld().strikeLightningEffect(o.getLocation());
@@ -472,23 +526,27 @@ public final class PetService implements Listener {
                 }
             }
             case ENEMY_EFFECT -> {
-                List<Player> list = enemies(p, radius);
-                if (list.isEmpty()) return noTarget(p, radius);
-                effects(pet, level, list);
+                effects(pet, list);
                 for (Player o : list) {
                     o.getWorld().spawnParticle(Particle.ITEM_SLIME, o.getLocation().add(0, 1, 0), 20, 0.3, 0.6, 0.3, 0);
                 }
                 p.getWorld().playSound(at, Sound.ENTITY_BEE_STING, 1f, 0.8f);
             }
             case JAIL -> {
-                List<Player> list = enemies(p, radius);
-                if (list.isEmpty()) return noTarget(p, radius);
-                Player target = list.get(0);
+                // the nearest enemy that is not immune
+                Player target = null;
+                long now = System.currentTimeMillis();
                 for (Player o : list) {
-                    if (o.getLocation().distanceSquared(at) < target.getLocation().distanceSquared(at)) target = o;
+                    Long until = ccImmune.get(o.getUniqueId());
+                    if (until != null && until > now) continue;
+                    if (target == null || o.getLocation().distanceSquared(at) < target.getLocation().distanceSquared(at)) {
+                        target = o;
+                    }
                 }
+                if (target == null) return allImmune(p);
+                ccTargets(List.of(target), seconds);
                 Material m = Material.matchMaterial(pet.str("block", "IRON_BARS"));
-                int half = Math.max(1, (int) value(pet, "size", 1, level));
+                int half = Math.max(1, pet.integer("size", 1));
                 Block c = target.getLocation().getBlock();
                 List<Block> blocks = new ArrayList<>();
                 for (int dx = -half - 1; dx <= half + 1; dx++) {
@@ -503,19 +561,17 @@ public final class PetService implements Listener {
                 centre.setYaw(target.getLocation().getYaw());
                 centre.setPitch(target.getLocation().getPitch());
                 target.teleport(centre);
-                GenMenuApi.placeTemporary(p, blocks, m == null ? Material.IRON_BARS : m, (int) seconds);
+                GenMenuApi.placeTemporary(p, blocks, m == null ? Material.IRON_BARS : m, (int) Math.ceil(seconds));
                 target.getWorld().playSound(centre, Sound.BLOCK_IRON_DOOR_CLOSE, 1f, 0.6f);
             }
             case WEB -> {
-                List<Player> list = enemies(p, radius);
-                if (list.isEmpty()) return noTarget(p, radius);
                 List<Block> blocks = new ArrayList<>();
                 for (Player o : list) {
                     Block feet = o.getLocation().getBlock();
                     blocks.add(feet);
                     blocks.add(feet.getRelative(0, 1, 0));
                 }
-                GenMenuApi.placeTemporary(p, blocks, Material.COBWEB, (int) seconds);
+                GenMenuApi.placeTemporary(p, blocks, Material.COBWEB, (int) Math.ceil(seconds));
                 p.getWorld().playSound(at, Sound.ENTITY_SPIDER_AMBIENT, 1f, 0.8f);
             }
         }
