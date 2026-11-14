@@ -1,0 +1,22 @@
+name: GenPets
+version: '${version}'
+main: com.dex.genpets.GenPetsPlugin
+api-version: '1.21'
+author: Dex
+description: GenPvP inventory pets (Pika) - abilities, cooldowns, uses, levels, pet boxes
+depend: [GenCore]
+
+commands:
+  pets:
+    description: Pet của bạn (menu)
+    usage: /pets
+    aliases: [pet]
+  genpets:
+    description: GenPets admin
+    usage: /genpets <give|box|reload>
+    aliases: [gpets]
+
+permissions:
+  genpets.admin:
+    description: /genpets
+    default: op

@@ -1,0 +1,242 @@
+# GenPets - pets.yml: Inventory Pets (Pika). Cầm pet + chuột phải = dùng kỹ năng, rồi hồi chiêu.
+# Pika: "each pet includes limited uses, special abilities, and cooldowns" - mỗi pet có số lần dùng, hết lần thì pet mất.
+# Lên cấp bằng XP mỗi lần dùng (riêng server mình, Pika không công bố cách lên cấp), cấp cao thì mạnh hơn.
+# Lệnh: /pets (pet trong túi + hồi chiêu), /genpets give <người> <pet> [cấp] [số], /genpets box <người> <hộp> [số].
+#
+# ability: drop-boost | knockback | ignite | launch | freeze | team-effect | self-effect | lightning | enemy-effect | jail | web
+# Số theo cấp: <khoá> + <khoá>-per-level * (cấp - 1)  (radius, seconds, cooldown, multiplier, power, damage, size)
+# effects: "tên level giây" (giây cộng thêm seconds-per-level mỗi cấp). damage: máu (2 = 1 tim).
+# uses: số lần dùng (0 = không giới hạn; không ghi = item.default-uses). texture: base64 đầu, trống = material.
+# Placeholder lore: %radius% %seconds% %cooldown% %multiplier% %damage% (tim) %size% %level% %max% %xp% %need% %uses% %max_uses%
+
+levels:
+  # XP cần để lên cấp 2, 3, 4, 5 (cấp tối đa = số mục + 1)
+  xp: [10, 25, 50, 100]
+  xp-per-use: 1
+
+item:
+  name: '%name% &7[Lv. %level%]'
+  # Pika không công bố số lần dùng: số tạm, chỉnh theo kinh tế server
+  default-uses: 25
+  lore-top:
+    - '&7Inventory Pet'
+    - ''
+  lore-level:
+    - '&fLevel: &a%level%&7/%max%'
+    - '&fXP: &b%xp%&7/%need%'
+  lore-level-max:
+    - '&fLevel: &a%level% &7(Max)'
+  lore-uses:
+    - '&fUses: &e%uses%&7/%max_uses%'
+  lore-bottom:
+    - '&fCooldown: &a%cooldown%'
+    - ''
+    - '&e▸ Right Click to use!'
+
+# Tab "Pets" trong menu tổng (/pets)
+menu:
+  group: loadout
+  title: 'Your Pets'
+  icon:
+    material: EGG
+    name: '&#FFD166Pets'
+    lore:
+      - '&fYour inventory pets and'
+      - '&ftheir cooldowns.'
+      - ''
+      - '&e▸ Click to view'
+  ready: '&aReady to use'
+  cooling: '&cCooldown: &f%time%'
+  empty:
+    material: BARRIER
+    name: '&cNo pets'
+    lore:
+      - '&7You have no pets in your inventory.'
+      - '&7Open a &dPet Box &7to get one.'
+
+messages:
+  # %name%
+  used: '&#7CFC9A✔ %name% &#7CFC9Ađã dùng kỹ năng'
+  # %name% %level%
+  level-up: '&#FFD166%name% &#FFD166đã lên cấp &f%level%'
+  # %name%
+  worn-out: '&#FF6B6B✘ %name% &#FF6B6Bđã hết lượt dùng'
+  # %seconds%
+  cooldown: '&#FF6B6B✘ Pet đang hồi chiêu. Thử lại sau &f%seconds% giây'
+  # %radius%
+  no-target: '&#FF6B6B✘ Không có kẻ địch nào trong &f%radius% &#FF6B6Bblock'
+  own-cube: '&#FF6B6B✘ Phải đứng trong cube của clan mình'
+  spawn: '&#FF6B6B✘ Không dùng được kỹ năng này ở spawn'
+  # %box% %name%
+  box-opened: '&#7CFC9A✔ %box% &#7CFC9Ara &f%name%'
+
+# Pet Box: chuột phải = rolls pet ngẫu nhiên theo trọng số (pets: id: trọng số; trống = mọi pet như nhau)
+# Pika: Pet Class = 5 Random Pet Box (kits.yml pets), Rotational Gold Shop bán Random Pet Box.
+boxes:
+  random:
+    name: '&#FFB3C1&lRandom Pet Box'
+    material: PINK_SHULKER_BOX
+    texture: ''
+    rolls: 1
+    lore:
+      - ''
+      - '&fOpen this &dmagical pet box &fto receive'
+      - '&fa &drandom pet&f with unique powers.'
+      - ''
+      - '&fEach pet includes limited uses,'
+      - '&fspecial abilities, and cooldowns.'
+      - ''
+      - '&7Do you have the luck to pull'
+      - '&7a rare or powerful companion?'
+      - ''
+      - '&e▸ Right Click to open your Random Pet Box'
+    pets:
+      bankrat: 6
+      blasttail: 10
+      blazehound: 10
+      cloudling: 10
+      frostwyrm: 8
+      ironback-turtle: 10
+      phantom-lynx: 8
+      thunderfox: 10
+      toxifly: 12
+      trapjaw: 6
+      trap-spider: 10
+
+pets:
+  bankrat:
+    name: '&#FFD700Bankrat'
+    material: RABBIT_SPAWN_EGG
+    texture: ''
+    ability: drop-boost
+    multiplier: 10
+    seconds: 30
+    seconds-per-level: 5
+    cooldown: 180
+    lore:
+      - '&fGives &ax%multiplier% generator drops'
+      - '&fin the cube you are standing in'
+      - '&ffor &e%seconds%s&f.'
+  blasttail:
+    name: '&#7FDBFFBlasttail'
+    material: BREEZE_SPAWN_EGG
+    texture: ''
+    ability: knockback
+    radius: 6
+    power: 1.6
+    power-per-level: 0.2
+    cooldown: 300
+    lore:
+      - '&fKnocks back all enemies'
+      - '&fwithin &e%radius% blocks&f.'
+  blazehound:
+    name: '&#FF7F27Blazehound'
+    material: BLAZE_SPAWN_EGG
+    texture: ''
+    ability: ignite
+    radius: 10
+    seconds: 10
+    seconds-per-level: 1
+    cooldown: 180
+    lore:
+      - '&fSets all enemies within'
+      - '&e%radius% blocks &fon fire for &e%seconds%s&f.'
+  cloudling:
+    name: '&#F0F8FFCloudling'
+    material: ALLAY_SPAWN_EGG
+    texture: ''
+    ability: launch
+    power: 1.8
+    seconds: 8
+    seconds-per-level: 1
+    cooldown: 60
+    lore:
+      - '&fLaunches you into the air,'
+      - '&fthen you float down slowly.'
+  frostwyrm:
+    name: '&#A0E7FFFrostwyrm'
+    material: STRAY_SPAWN_EGG
+    texture: ''
+    ability: freeze
+    radius: 6
+    seconds: 3
+    seconds-per-level: 0.5
+    cooldown: 210
+    lore:
+      - '&fFreezes all enemies within'
+      - '&e%radius% blocks &ffor &e%seconds%s&f.'
+  ironback-turtle:
+    name: '&#55AA55Ironback Turtle'
+    material: TURTLE_SPAWN_EGG
+    texture: ''
+    ability: team-effect
+    radius: 15
+    effects: ['resistance 1 20']
+    seconds-per-level: 2
+    cooldown: 120
+    lore:
+      - '&fGives Resistance to your team'
+      - '&fwithin &e%radius% blocks &ffor &e20s&f.'
+  phantom-lynx:
+    name: '&#B57BFFPhantom Lynx'
+    material: OCELOT_SPAWN_EGG
+    texture: ''
+    ability: self-effect
+    effects: ['invisibility 1 30']
+    seconds-per-level: 5
+    cooldown: 300
+    lore:
+      - '&fMakes you invisible for &e30s&f.'
+  thunderfox:
+    name: '&#FFEE55Thunderfox'
+    material: FOX_SPAWN_EGG
+    texture: ''
+    ability: lightning
+    radius: 10
+    damage: 4
+    damage-per-level: 1
+    seconds: 4
+    cooldown: 45
+    lore:
+      - '&fStrikes lightning on all enemies'
+      - '&fwithin &e%radius% blocks&f, dealing'
+      - '&c%damage% ❤ &fand setting them on fire.'
+  toxifly:
+    name: '&#7CFC00Toxifly'
+    material: BEE_SPAWN_EGG
+    texture: ''
+    ability: enemy-effect
+    radius: 8
+    effects: ['poison 2 2']
+    seconds-per-level: 1
+    cooldown: 60
+    lore:
+      - '&fPoisons all enemies within'
+      - '&e%radius% blocks&f.'
+  trapjaw:
+    name: '&#C0C0C0Trapjaw'
+    material: WOLF_SPAWN_EGG
+    texture: ''
+    ability: jail
+    radius: 8
+    seconds: 15
+    size: 1
+    size-per-level: 0.5
+    block: IRON_BARS
+    cooldown: 300
+    lore:
+      - '&fSummons a jail around the nearest'
+      - '&fenemy within &e%radius% blocks &ffor &e%seconds%s&f.'
+      - '&fThe jail grows with the pet level.'
+  trap-spider:
+    name: '&#8B4513Trap Spider'
+    material: SPIDER_SPAWN_EGG
+    texture: ''
+    ability: web
+    radius: 6
+    seconds: 5
+    seconds-per-level: 1
+    cooldown: 150
+    lore:
+      - '&fTraps all enemies within'
+      - '&e%radius% blocks &fin cobwebs for &e%seconds%s&f.'
