@@ -29,7 +29,7 @@ item:
     - '&fHồi chiêu: &a%cooldown%'
     - '&fKhoá pet khác: &6%lock%'
     - ''
-    - '&8[&#7CFC9AChuột phải để dùng&8]'
+    - '&e▸ Chuột phải để dùng'
 
 # Tab "Pets" trong menu tổng (/pets)
 menu:
@@ -49,7 +49,7 @@ menu:
       - '&fPet trong túi đồ và'
       - '&fthời gian hồi chiêu.'
       - ''
-      - '&8[&#7CFC9AChuột trái để xem&8]'
+      - '&e▸ Chuột trái để xem'
   ready: '&aSẵn sàng'
   cooling: '&cĐang hồi: &f%time%'
   # %name% pet đang giữ khoá, %time%
@@ -101,7 +101,7 @@ boxes:
       - '&7Liệu bạn có đủ may mắn'
       - '&7để có bạn đồng hành hiếm, mạnh?'
       - ''
-      - '&8[&#7CFC9AChuột phải để mở Random Pet Box&8]'
+      - '&e▸ Chuột phải để mở Random Pet Box'
     pets:
       bankrat: 6
       blasttail: 10
