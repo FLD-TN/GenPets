@@ -73,7 +73,7 @@ public final class GenPetsPlugin extends JavaPlugin {
     /** messages.&lt;key&gt; of pets.yml with placeholders. */
     public void send(Player p, String key, Object... ph) {
         String m = cfg.str("messages." + key, "");
-        if (!m.isEmpty()) p.sendMessage(Text.color(Text.fill(m, ph)));
+        if (!m.isEmpty()) p.sendMessage(Text.color(cfg.str("messages.prefix", "") + Text.fill(m, ph)));
     }
 
     public String message(String key, Object... ph) {
