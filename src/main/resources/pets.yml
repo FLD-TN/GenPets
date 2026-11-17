@@ -21,15 +21,15 @@ item:
   # Pika không công bố số lần dùng: số tạm, chỉnh theo kinh tế server
   default-uses: 25
   lore-top:
-    - '&7Inventory Pet'
+    - '&7Pet túi đồ'
     - ''
   lore-uses:
-    - '&fUses: &e%uses%&7/%max_uses%'
+    - '&fSố lần dùng: &e%uses%&7/%max_uses%'
   lore-bottom:
-    - '&fCooldown: &a%cooldown%'
-    - '&fOther pets locked: &6%lock%'
+    - '&fHồi chiêu: &a%cooldown%'
+    - '&fKhoá pet khác: &6%lock%'
     - ''
-    - '&e▸ Right Click to use!'
+    - '&8[&#7CFC9AChuột phải để dùng&8]'
 
 # Tab "Pets" trong menu tổng (/pets)
 menu:
@@ -41,25 +41,25 @@ menu:
     - 'OOOOOOO'
     - 'OOOOOOO'
   group: loadout
-  title: 'Your Pets'
+  title: 'Pet của bạn'
   icon:
     material: EGG
-    name: '&#FFD166Pets'
+    name: '&#FFD166Pet'
     lore:
-      - '&fYour inventory pets and'
-      - '&ftheir cooldowns.'
+      - '&fPet trong túi đồ và'
+      - '&fthời gian hồi chiêu.'
       - ''
-      - '&e▸ Click to view'
-  ready: '&aReady to use'
-  cooling: '&cCooldown: &f%time%'
+      - '&8[&#7CFC9AChuột trái để xem&8]'
+  ready: '&aSẵn sàng'
+  cooling: '&cĐang hồi: &f%time%'
   # %name% pet đang giữ khoá, %time%
-  locked: '&6%name% &6is active: &f%time%'
+  locked: '&6%name% &6đang hoạt động: &f%time%'
   empty:
     material: BARRIER
-    name: '&cNo pets'
+    name: '&cChưa có pet'
     lore:
-      - '&7You have no pets in your inventory.'
-      - '&7Open a &dPet Box &7to get one.'
+      - '&7Túi đồ của bạn chưa có pet nào.'
+      - '&7Mở &dPet Box &7để nhận pet.'
 
 messages:
   # Prefix trước mỗi tin nhắn chat (mặc định giống prefix GenPvP của GenCore). '' = không có prefix
@@ -92,16 +92,16 @@ boxes:
     rolls: 1
     lore:
       - ''
-      - '&fOpen this &dmagical pet box &fto receive'
-      - '&fa &drandom pet&f with unique powers.'
+      - '&fMở &dhộp pet thần kỳ &fnày để nhận'
+      - '&f1 &dpet ngẫu nhiên&f với sức mạnh riêng.'
       - ''
-      - '&fEach pet includes limited uses,'
-      - '&fspecial abilities, and cooldowns.'
+      - '&fMỗi pet có số lần dùng giới hạn,'
+      - '&fkỹ năng đặc biệt và thời gian hồi.'
       - ''
-      - '&7Do you have the luck to pull'
-      - '&7a rare or powerful companion?'
+      - '&7Liệu bạn có đủ may mắn'
+      - '&7để có bạn đồng hành hiếm, mạnh?'
       - ''
-      - '&e▸ Right Click to open your Random Pet Box'
+      - '&8[&#7CFC9AChuột phải để mở Random Pet Box&8]'
     pets:
       bankrat: 6
       blasttail: 10
@@ -129,9 +129,9 @@ pets:
     seconds: 30
     cooldown: 180
     lore:
-      - '&fGives &ax%multiplier% generator drops'
-      - '&fin the cube you are standing in'
-      - '&ffor &e%seconds%s&f.'
+      - '&fNhân &ax%multiplier% đồ rơi từ máy'
+      - '&ftrong cube bạn đang đứng'
+      - '&ftrong &e%seconds% giây&f.'
   blasttail:
     name: '&#7FDBFFBlasttail'
     material: BREEZE_SPAWN_EGG
@@ -141,8 +141,8 @@ pets:
     power: 1.6
     cooldown: 300
     lore:
-      - '&fKnocks back all enemies'
-      - '&fwithin &e%radius% blocks&f.'
+      - '&fĐẩy lùi mọi kẻ địch'
+      - '&ftrong &e%radius% block&f.'
   blazehound:
     name: '&#FF7F27Blazehound'
     material: BLAZE_SPAWN_EGG
@@ -153,8 +153,8 @@ pets:
     seconds: 6
     cooldown: 180
     lore:
-      - '&fSets all enemies within'
-      - '&e%radius% blocks &fon fire for &e%seconds%s&f.'
+      - '&fĐốt cháy mọi kẻ địch trong'
+      - '&e%radius% block &ftrong &e%seconds% giây&f.'
   cloudling:
     name: '&#F0F8FFCloudling'
     material: ALLAY_SPAWN_EGG
@@ -166,9 +166,9 @@ pets:
     cooldown: 90
     deny-in-enemy-cube: true
     lore:
-      - '&fLaunches you into the air,'
-      - '&fthen you float down slowly.'
-      - '&7Not usable in enemy cubes.'
+      - '&fHất bạn lên không trung,'
+      - '&frồi rơi xuống từ từ.'
+      - '&7Không dùng được trong cube kẻ địch.'
   frostwyrm:
     name: '&#A0E7FFFrostwyrm'
     material: STRAY_SPAWN_EGG
@@ -178,8 +178,8 @@ pets:
     seconds: 3
     cooldown: 210
     lore:
-      - '&fFreezes all enemies within'
-      - '&e%radius% blocks &ffor &e%seconds%s&f.'
+      - '&fĐóng băng mọi kẻ địch trong'
+      - '&e%radius% block &ftrong &e%seconds% giây&f.'
   ironback-turtle:
     name: '&#55AA55Ironback Turtle'
     material: TURTLE_SPAWN_EGG
@@ -189,8 +189,8 @@ pets:
     effects: ['resistance 1 20']
     cooldown: 120
     lore:
-      - '&fGives Resistance to your team'
-      - '&fwithin &e%radius% blocks &ffor &e20s&f.'
+      - '&fCho bang hội hiệu ứng Kháng cự'
+      - '&ftrong &e%radius% block&f, kéo dài &e20 giây&f.'
   phantom-lynx:
     name: '&#B57BFFPhantom Lynx'
     material: OCELOT_SPAWN_EGG
@@ -199,7 +199,7 @@ pets:
     effects: ['invisibility 1 30']
     cooldown: 300
     lore:
-      - '&fMakes you invisible for &e30s&f.'
+      - '&fTàng hình trong &e30 giây&f.'
   thunderfox:
     name: '&#FFEE55Thunderfox'
     material: FOX_SPAWN_EGG
@@ -211,9 +211,9 @@ pets:
     seconds: 3
     cooldown: 90
     lore:
-      - '&fStrikes lightning on all enemies'
-      - '&fwithin &e%radius% blocks&f, dealing'
-      - '&c%damage% ❤ &fand setting them on fire.'
+      - '&fGiáng sét lên mọi kẻ địch'
+      - '&ftrong &e%radius% block&f, gây'
+      - '&c%damage% ❤ &fvà đốt cháy chúng.'
   toxifly:
     name: '&#7CFC00Toxifly'
     material: BEE_SPAWN_EGG
@@ -224,8 +224,8 @@ pets:
     effects: ['poison 1 6']
     cooldown: 75
     lore:
-      - '&fPoisons all enemies within'
-      - '&e%radius% blocks &ffor &e6s&f.'
+      - '&fGây độc mọi kẻ địch trong'
+      - '&e%radius% block &ftrong &e6 giây&f.'
   trapjaw:
     name: '&#C0C0C0Trapjaw'
     material: WOLF_SPAWN_EGG
@@ -238,8 +238,8 @@ pets:
     block: IRON_BARS
     cooldown: 300
     lore:
-      - '&fSummons a jail around the nearest'
-      - '&fenemy within &e%radius% blocks &ffor &e%seconds%s&f.'
+      - '&fDựng lồng giam kẻ địch gần nhất'
+      - '&ftrong &e%radius% block&f, giữ &e%seconds% giây&f.'
   trap-spider:
     name: '&#8B4513Trap Spider'
     material: SPIDER_SPAWN_EGG
@@ -250,5 +250,5 @@ pets:
     seconds: 3
     cooldown: 150
     lore:
-      - '&fTraps all enemies within'
-      - '&e%radius% blocks &fin cobwebs for &e%seconds%s&f.'
+      - '&fGiăng tơ nhện lên mọi kẻ địch'
+      - '&ftrong &e%radius% block&f, giữ &e%seconds% giây&f.'

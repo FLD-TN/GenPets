@@ -38,7 +38,7 @@ public final class PetsTab implements MenuTab {
         Material m = Material.matchMaterial(cfg().str("menu.icon.material", "EGG"));
         ItemStack it = new ItemStack(m == null ? Material.EGG : m);
         ItemMeta meta = it.getItemMeta();
-        meta.displayName(Text.color(cfg().str("menu.icon.name", "&#FFD166Pets")));
+        meta.displayName(Text.color(cfg().str("menu.icon.name", "&#FFD166Pet")));
         meta.lore(Text.color(cfg().list("menu.icon.lore")));
         it.setItemMeta(meta);
         return it;
@@ -46,7 +46,7 @@ public final class PetsTab implements MenuTab {
 
     @Override
     public String title(Player viewer) {
-        return cfg().str("menu.title", "Your Pets");
+        return cfg().str("menu.title", "Pet của bạn");
     }
 
     private List<ItemStack> owned(Player viewer) {
@@ -61,13 +61,13 @@ public final class PetsTab implements MenuTab {
             long lock = plugin.pets().lockLeft(viewer);
             lore.add(Component.empty());
             if (left > 0) {
-                lore.add(Text.color(Text.fill(cfg().str("menu.cooling", "&cCooldown: &f%time%"), "time",
+                lore.add(Text.color(Text.fill(cfg().str("menu.cooling", "&cĐang hồi: &f%time%"), "time",
                         PetService.time(left))));
             } else if (lock > 0) {
-                lore.add(Text.color(Text.fill(cfg().str("menu.locked", "&6Another pet is active: &f%time%"), "time",
+                lore.add(Text.color(Text.fill(cfg().str("menu.locked", "&6Pet khác đang hoạt động: &f%time%"), "time",
                         PetService.time(lock), "name", plugin.pets().name(plugin.pets().lockPet(viewer)))));
             } else {
-                lore.add(Text.color(cfg().str("menu.ready", "&aReady to use")));
+                lore.add(Text.color(cfg().str("menu.ready", "&aSẵn sàng")));
             }
             meta.lore(lore);
             shown.setItemMeta(meta);
@@ -89,7 +89,7 @@ public final class PetsTab implements MenuTab {
             Material m = Material.matchMaterial(cfg().str("menu.empty.material", "BARRIER"));
             ItemStack it = new ItemStack(m == null ? Material.BARRIER : m);
             ItemMeta meta = it.getItemMeta();
-            meta.displayName(Text.color(cfg().str("menu.empty.name", "&cNo pets")));
+            meta.displayName(Text.color(cfg().str("menu.empty.name", "&cChưa có pet")));
             meta.lore(Text.color(cfg().list("menu.empty.lore")));
             it.setItemMeta(meta);
             pane.content(com.dex.gencore.gui.Layout.tab(cfg(), "menu").middle('O'), it, null);

@@ -1,0 +1,90 @@
+# Chữ mặc định của jar trước (tiếng Anh). Dòng nào trên server còn đúng chữ này thì dùng chữ mới của jar.
+item:
+  lore-top:
+  - '&7Inventory Pet'
+  - ''
+  lore-uses:
+  - '&fUses: &e%uses%&7/%max_uses%'
+  lore-bottom:
+  - '&fCooldown: &a%cooldown%'
+  - '&fOther pets locked: &6%lock%'
+  - ''
+  - '&e▸ Right Click to use!'
+menu:
+  title: Your Pets
+  icon:
+    name: '&#FFD166Pets'
+    lore:
+    - '&fYour inventory pets and'
+    - '&ftheir cooldowns.'
+    - ''
+    - '&e▸ Click to view'
+  ready: '&aReady to use'
+  cooling: '&cCooldown: &f%time%'
+  locked: '&6%name% &6is active: &f%time%'
+  empty:
+    name: '&cNo pets'
+    lore:
+    - '&7You have no pets in your inventory.'
+    - '&7Open a &dPet Box &7to get one.'
+boxes:
+  random:
+    lore:
+    - ''
+    - '&fOpen this &dmagical pet box &fto receive'
+    - '&fa &drandom pet&f with unique powers.'
+    - ''
+    - '&fEach pet includes limited uses,'
+    - '&fspecial abilities, and cooldowns.'
+    - ''
+    - '&7Do you have the luck to pull'
+    - '&7a rare or powerful companion?'
+    - ''
+    - '&e▸ Right Click to open your Random Pet Box'
+pets:
+  bankrat:
+    lore:
+    - '&fGives &ax%multiplier% generator drops'
+    - '&fin the cube you are standing in'
+    - '&ffor &e%seconds%s&f.'
+  blasttail:
+    lore:
+    - '&fKnocks back all enemies'
+    - '&fwithin &e%radius% blocks&f.'
+  blazehound:
+    lore:
+    - '&fSets all enemies within'
+    - '&e%radius% blocks &fon fire for &e%seconds%s&f.'
+  cloudling:
+    lore:
+    - '&fLaunches you into the air,'
+    - '&fthen you float down slowly.'
+    - '&7Not usable in enemy cubes.'
+  frostwyrm:
+    lore:
+    - '&fFreezes all enemies within'
+    - '&e%radius% blocks &ffor &e%seconds%s&f.'
+  ironback-turtle:
+    lore:
+    - '&fGives Resistance to your team'
+    - '&fwithin &e%radius% blocks &ffor &e20s&f.'
+  phantom-lynx:
+    lore:
+    - '&fMakes you invisible for &e30s&f.'
+  thunderfox:
+    lore:
+    - '&fStrikes lightning on all enemies'
+    - '&fwithin &e%radius% blocks&f, dealing'
+    - '&c%damage% ❤ &fand setting them on fire.'
+  toxifly:
+    lore:
+    - '&fPoisons all enemies within'
+    - '&e%radius% blocks &ffor &e6s&f.'
+  trapjaw:
+    lore:
+    - '&fSummons a jail around the nearest'
+    - '&fenemy within &e%radius% blocks &ffor &e%seconds%s&f.'
+  trap-spider:
+    lore:
+    - '&fTraps all enemies within'
+    - '&e%radius% blocks &fin cobwebs for &e%seconds%s&f.'
