@@ -63,7 +63,7 @@ menu:
 
 messages:
   # Prefix trước mỗi tin nhắn chat (mặc định giống prefix GenPvP của GenCore). '' = không có prefix
-  prefix: '&8(&#E09A00&lG&#E6AA1C&le&#ECB938&ln&#F3C954&lP&#F9D870&lv&#FFE88C&lP&8)  '
+  prefix: '&8(&#E09A00&lG&#E6AA1C&le&#ECB938&ln&#F3C954&lP&#F9D870&lv&#FFE88C&lP&8) '
   # %name%
   used: '&#7CFC9A✔ %name% &#7CFC9Ađã dùng kỹ năng'
   # %name%
