@@ -47,6 +47,10 @@ pets:
     - '&fGives &ax%multiplier% generator drops'
     - '&fin the cube you are standing in'
     - '&ffor &e%seconds%s&f.'
+    lore~2:
+    - '&fNhân &ax%multiplier% đồ rơi từ máy'
+    - '&ftrong cube bạn đang đứng'
+    - '&ftrong &e%seconds% giây&f.'
   blasttail:
     lore:
     - '&fKnocks back all enemies'

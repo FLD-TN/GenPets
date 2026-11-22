@@ -129,7 +129,7 @@ pets:
     seconds: 30
     cooldown: 180
     lore:
-      - '&fNhân &ax%multiplier% đồ rơi từ máy'
+      - '&fNhân &ax%multiplier% Generators Drop'
       - '&ftrong cube bạn đang đứng'
       - '&ftrong &e%seconds% giây&f.'
   blasttail:
