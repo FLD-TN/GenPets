@@ -92,3 +92,13 @@ pets:
     lore:
     - '&fTraps all enemies within'
     - '&e%radius% blocks &fin cobwebs for &e%seconds%s&f.'
+messages.own-cube: '&#FF6B6B✘ Phải đứng trong cube của clan mình'
+messages.enemy-cube: '&#FF6B6B✘ Không dùng pet này trong cube của team khác được'
+pets.bankrat.lore~3:
+  - '&fNhân &ax%multiplier% Generators Drop'
+  - '&ftrong cube bạn đang đứng'
+  - '&ftrong &e%seconds% giây&f.'
+pets.cloudling.lore~2:
+  - '&fHất bạn lên không trung,'
+  - '&frồi rơi xuống từ từ.'
+  - '&7Không dùng được trong cube kẻ địch.'

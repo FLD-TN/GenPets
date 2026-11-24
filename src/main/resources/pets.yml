@@ -75,9 +75,9 @@ messages:
   # %radius%
   no-target: '&#FF6B6B✘ Không có kẻ địch nào đánh được trong &f%radius% &#FF6B6Bblock'
   cc-immune: '&#FF6B6B✘ Kẻ địch quanh đây đang miễn khống chế'
-  own-cube: '&#FF6B6B✘ Phải đứng trong cube của clan mình'
+  own-cube: '&#FF6B6B✘ Phải đứng trong Cube của bang mình'
   # %seconds%
-  enemy-cube: '&#FF6B6B✘ Không dùng pet này trong cube của team khác được'
+  enemy-cube: '&#FF6B6B✘ Không dùng pet này trong Cube của bang khác được'
   spawn: '&#FF6B6B✘ Không dùng được kỹ năng này ở spawn'
   # %box% %name%
   box-opened: '&#7CFC9A✔ %box% &#7CFC9Ara &f%name%'
@@ -130,7 +130,7 @@ pets:
     cooldown: 180
     lore:
       - '&fNhân &ax%multiplier% Generators Drop'
-      - '&ftrong cube bạn đang đứng'
+      - '&ftrong Cube bạn đang đứng'
       - '&ftrong &e%seconds% giây&f.'
   blasttail:
     name: '&#7FDBFFBlasttail'
@@ -168,7 +168,7 @@ pets:
     lore:
       - '&fHất bạn lên không trung,'
       - '&frồi rơi xuống từ từ.'
-      - '&7Không dùng được trong cube kẻ địch.'
+      - '&7Không dùng được trong Cube kẻ địch.'
   frostwyrm:
     name: '&#A0E7FFFrostwyrm'
     material: STRAY_SPAWN_EGG
