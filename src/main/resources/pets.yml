@@ -93,7 +93,7 @@ boxes:
 # Blazehound 4, Toxifly 5, Cloudling 6); còn lại theo độ mạnh: Bankrat 2, Frostwyrm 3, Ironback 4, Thunderfox 5.
 pets:
   bankrat:
-    name: '&#FFD700Bankrat'
+    name: '&#FFD700Bùa Tài Lộc'
     material: RABBIT_SPAWN_EGG
     texture: ''
     ability: drop-boost
@@ -107,7 +107,7 @@ pets:
       - '&ftrong Cube bạn đang đứng'
       - '&ftrong &e%seconds% giây&f.'
   blasttail:
-    name: '&#7FDBFFBlasttail'
+    name: '&#7FDBFFBùa Đẩy Lùi'
     material: BREEZE_SPAWN_EGG
     texture: ''
     ability: knockback
@@ -119,7 +119,7 @@ pets:
       - '&fĐẩy lùi mọi kẻ địch'
       - '&ftrong &e%radius% block&f.'
   blazehound:
-    name: '&#FF7F27Blazehound'
+    name: '&#FF7F27Bùa Lửa'
     material: BLAZE_SPAWN_EGG
     texture: ''
     ability: ignite
@@ -132,7 +132,7 @@ pets:
       - '&fĐốt cháy mọi kẻ địch trong'
       - '&e%radius% block &ftrong &e%seconds% giây&f.'
   cloudling:
-    name: '&#F0F8FFCloudling'
+    name: '&#F0F8FFBùa Bay'
     material: ALLAY_SPAWN_EGG
     texture: ''
     ability: launch
@@ -147,7 +147,7 @@ pets:
       - '&frồi rơi xuống từ từ.'
       - '&7Không dùng được trong Cube kẻ địch.'
   frostwyrm:
-    name: '&#A0E7FFFrostwyrm'
+    name: '&#A0E7FFBùa Băng'
     material: STRAY_SPAWN_EGG
     texture: ''
     ability: freeze
@@ -159,7 +159,7 @@ pets:
       - '&fĐóng băng mọi kẻ địch trong'
       - '&e%radius% block &ftrong &e%seconds% giây&f.'
   ironback-turtle:
-    name: '&#55AA55Ironback Turtle'
+    name: '&#55AA55Bùa Hộ Vệ'
     material: TURTLE_SPAWN_EGG
     texture: ''
     ability: team-effect
@@ -171,7 +171,7 @@ pets:
       - '&fCho bang hội hiệu ứng Kháng cự'
       - '&ftrong &e%radius% block&f, kéo dài &e20 giây&f.'
   phantom-lynx:
-    name: '&#B57BFFPhantom Lynx'
+    name: '&#B57BFFBùa Tàng Hình'
     material: OCELOT_SPAWN_EGG
     texture: ''
     ability: self-effect
@@ -181,7 +181,7 @@ pets:
     lore:
       - '&fTàng hình trong &e30 giây&f.'
   thunderfox:
-    name: '&#FFEE55Thunderfox'
+    name: '&#FFEE55Bùa Sấm Sét'
     material: FOX_SPAWN_EGG
     texture: ''
     ability: lightning
@@ -196,7 +196,7 @@ pets:
       - '&ftrong &e%radius% block&f, gây'
       - '&c%damage% ❤ &fvà đốt cháy chúng.'
   toxifly:
-    name: '&#7CFC00Toxifly'
+    name: '&#7CFC00Bùa Độc'
     material: BEE_SPAWN_EGG
     texture: ''
     ability: enemy-effect
@@ -209,7 +209,7 @@ pets:
       - '&fGây độc mọi kẻ địch trong'
       - '&e%radius% block &ftrong &e6 giây&f.'
   trapjaw:
-    name: '&#C0C0C0Trapjaw'
+    name: '&#C0C0C0Bùa Lồng Sắt'
     material: WOLF_SPAWN_EGG
     texture: ''
     ability: jail
@@ -224,7 +224,7 @@ pets:
       - '&fDựng lồng giam kẻ địch gần nhất'
       - '&ftrong &e%radius% block&f, giữ &e%seconds% giây&f.'
   trap-spider:
-    name: '&#8B4513Trap Spider'
+    name: '&#8B4513Bùa Mạng Nhện'
     material: SPIDER_SPAWN_EGG
     texture: ''
     ability: web
