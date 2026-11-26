@@ -7,16 +7,13 @@ description: GenPvP inventory pets (Pika) - abilities, cooldowns, uses, levels, 
 depend: [GenCore]
 
 commands:
-  pets:
-    description: Pet của bạn (menu)
-    usage: /pets
-    aliases: [pet]
-  genpets:
-    description: GenPets admin
-    usage: /genpets <give|box|reload>
-    aliases: [gpets]
+  genbua:
+    description: Quản lý Bùa (GenPets)
+    usage: /genbua <give|box|reload>
+    # tên cũ vẫn chạy (config cũ trên server)
+    aliases: [genpets, gpets]
 
 permissions:
   genpets.admin:
-    description: /genpets
+    description: /genbua
     default: op

@@ -324,9 +324,34 @@ public final class PetService implements Listener {
         cooldowns.put(p.getUniqueId() + ":" + id, now + (long) (pet.num("cooldown", 60) * 1000));
         lockUntil.put(p.getUniqueId(), now + (long) (lockSeconds(pet) * 1000));
         lockPet.put(p.getUniqueId(), id);
+        showCooldowns(p);
         GenMenuApi.addStat(p.getUniqueId(), "pet-used", 1);
         plugin.send(p, "used", "name", pet.str("name", id));
         spendUse(p, item, id, pet);
+    }
+
+    /**
+     * Vanilla cooldown bar on every bùa item (owner 26/11/2026, no /pets menu): its own cooldown, or the lock after
+     * another bùa was used, whichever is longer. Each bùa has its own material, so the bar is per bùa.
+     */
+    public void showCooldowns(Player p) {
+        long lock = lockLeft(p);
+        for (String id : ids()) {
+            Cfg pet = pet(id);
+            Material m = pet == null ? null : Material.matchMaterial(pet.str("material", "EGG"));
+            if (m == null) continue;
+            long left = Math.max(cooldownLeft(p, id), lock);
+            if (left > 0 || p.getCooldown(m) > 0) p.setCooldown(m, (int) Math.min(Integer.MAX_VALUE, left * 20));
+        }
+    }
+
+    /** Coming back during a cooldown: the bars again (cooldowns are kept while the server runs). */
+    @EventHandler
+    public void onJoinShow(org.bukkit.event.player.PlayerJoinEvent event) {
+        Player p = event.getPlayer();
+        org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (p.isOnline()) showCooldowns(p);
+        }, 20L);
     }
 
     /** -1 use; 0 left = the pet is gone. The item in hand is replaced. */

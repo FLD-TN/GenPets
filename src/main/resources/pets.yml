@@ -1,6 +1,7 @@
 # GenPets - pets.yml: Inventory Pets (Pika). Cầm pet + chuột phải = dùng kỹ năng, rồi hồi chiêu.
 # Pika: "each pet includes limited uses, special abilities, and cooldowns" - mỗi pet có số lần dùng, hết lần thì pet mất.
-# Lệnh: /pets (pet trong túi + hồi chiêu), /genpets give <người> <pet> [số], /genpets box <người> <hộp> [số].
+# Bùa (Inventory Pets của Pika). Hồi chiêu hiện bằng thanh xám trên vật phẩm (không còn menu /pets).
+# Lệnh: /genbua give <người> <bùa> [số], /genbua box <người> <hộp> [số], /genbua reload.
 #
 # ability: drop-boost | knockback | ignite | launch | freeze | team-effect | self-effect | lightning | enemy-effect | jail | web
 # radius (block), seconds (thời gian tác dụng), cooldown (giây hồi riêng của pet), damage (máu, 2 = 1 tim),
@@ -30,36 +31,6 @@ item:
     - '&fKhoá bùa khác: &6%lock%'
     - ''
     - '&8[&#7CFC9AChuột phải để dùng&8]'
-
-# Tab "Pets" trong menu tổng (/pets)
-menu:
-  # Tab (7 chữ / hàng, 5 hàng): O = pet trong túi
-  layout:
-    - 'OOOOOOO'
-    - 'OOOOOOO'
-    - 'OOOOOOO'
-    - 'OOOOOOO'
-    - 'OOOOOOO'
-  group: loadout
-  title: 'Bùa của bạn'
-  icon:
-    material: EGG
-    name: '&#FFD166Bùa'
-    lore:
-      - '&fBùa trong túi đồ và'
-      - '&fthời gian hồi chiêu.'
-      - ''
-      - '&8[&#7CFC9AChuột trái để xem&8]'
-  ready: '&aSẵn sàng'
-  cooling: '&cĐang hồi: &f%time%'
-  # %name% pet đang giữ khoá, %time%
-  locked: '&6%name% &6đang hoạt động: &f%time%'
-  empty:
-    material: BARRIER
-    name: '&cChưa có bùa'
-    lore:
-      - '&7Túi đồ của bạn chưa có bùa nào.'
-      - '&7Mở &dHộp Bùa &7để nhận bùa.'
 
 messages:
   # Prefix trước mỗi tin nhắn chat (mặc định giống prefix GenPvP của GenCore). '' = không có prefix

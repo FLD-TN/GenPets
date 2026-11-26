@@ -13,8 +13,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * /genpets give &lt;player&gt; &lt;pet&gt; [amount], /genpets box &lt;player&gt; &lt;box&gt; [amount],
- * /genpets reload. give and box work from the console (crates, Gold Shop, kits).
+ * /genbua give &lt;player&gt; &lt;pet&gt; [amount], /genbua box &lt;player&gt; &lt;box&gt; [amount],
+ * /genbua reload. give and box work from the console (crates, Gold Shop, kits).
  */
 public final class AdminCommand implements TabExecutor {
 

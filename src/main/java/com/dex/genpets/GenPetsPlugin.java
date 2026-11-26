@@ -28,26 +28,17 @@ public final class GenPetsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(boxes, this);
         GenMenuApi.addDropBoost(pets::dropBoosts);
         GenMenuApi.libraryItems("pets", p -> pets.libraryItems());
-        GenMenuApi.registerTab(cfg.str("menu.group", "loadout"), new PetsTab(this));
         AdminCommand admin = new AdminCommand(this);
-        PluginCommand c = getCommand("genpets");
+        PluginCommand c = getCommand("genbua");
         if (c != null) {
             c.setExecutor(admin);
             c.setTabCompleter(admin);
-        }
-        PluginCommand mine = getCommand("pets");
-        if (mine != null) {
-            mine.setExecutor((sender, command, label, args) -> {
-                if (sender instanceof Player p && !GenMenuApi.openTab(p, "pets")) GenMenuApi.openMenu(p);
-                return true;
-            });
         }
     }
 
     @Override
     public void onDisable() {
         try {
-            GenMenuApi.unregisterTab("pets");
             GenMenuApi.libraryItems("pets", null);
         } catch (RuntimeException ignored) {
             // GenCore already gone
