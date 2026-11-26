@@ -118,6 +118,8 @@ boxes:
 # Số Pika (ảnh): Bankrat x10 30s / 3m, Blasttail 6 block / 5m, Blazehound 10 block 10s / 3m, Cloudling / 1m,
 # Frostwyrm 6 block / 3m30s, Ironback 15 block 20s / 2m, Phantom Lynx 30s / 5m, Thunderfox 10 block / 45s,
 # Toxifly 8 block 2s / 1m, Trapjaw 15s / 5m, Trap Spider / 2m30s. Chỗ khác Pika ghi "cân bằng" bên cạnh.
+# uses = số lần dùng (chủ server 26/11/2026): số Pika (Phantom Lynx 2, Blasttail 2, Trap Spider 2, Trapjaw 3,
+# Blazehound 4, Toxifly 5, Cloudling 6); còn lại theo độ mạnh: Bankrat 2, Frostwyrm 3, Ironback 4, Thunderfox 5.
 pets:
   bankrat:
     name: '&#FFD700Bankrat'
@@ -128,6 +130,7 @@ pets:
     multiplier: 7
     seconds: 30
     cooldown: 180
+    uses: 2
     lore:
       - '&fNhân &ax%multiplier% Generators Drop'
       - '&ftrong Cube bạn đang đứng'
@@ -140,6 +143,7 @@ pets:
     radius: 6
     power: 1.6
     cooldown: 300
+    uses: 2
     lore:
       - '&fĐẩy lùi mọi kẻ địch'
       - '&ftrong &e%radius% block&f.'
@@ -152,6 +156,7 @@ pets:
     radius: 8
     seconds: 6
     cooldown: 180
+    uses: 4
     lore:
       - '&fĐốt cháy mọi kẻ địch trong'
       - '&e%radius% block &ftrong &e%seconds% giây&f.'
@@ -164,6 +169,7 @@ pets:
     # cân bằng: rơi chậm 8 -> 5 giây, hồi 1 -> 1m30s, không dùng trong cube team khác (bay qua tường thủ)
     seconds: 5
     cooldown: 90
+    uses: 6
     deny-in-enemy-cube: true
     lore:
       - '&fHất bạn lên không trung,'
@@ -177,6 +183,7 @@ pets:
     radius: 6
     seconds: 3
     cooldown: 210
+    uses: 3
     lore:
       - '&fĐóng băng mọi kẻ địch trong'
       - '&e%radius% block &ftrong &e%seconds% giây&f.'
@@ -188,6 +195,7 @@ pets:
     radius: 15
     effects: ['resistance 1 20']
     cooldown: 120
+    uses: 4
     lore:
       - '&fCho bang hội hiệu ứng Kháng cự'
       - '&ftrong &e%radius% block&f, kéo dài &e20 giây&f.'
@@ -198,6 +206,7 @@ pets:
     ability: self-effect
     effects: ['invisibility 1 30']
     cooldown: 300
+    uses: 2
     lore:
       - '&fTàng hình trong &e30 giây&f.'
   thunderfox:
@@ -210,6 +219,7 @@ pets:
     damage: 4
     seconds: 3
     cooldown: 90
+    uses: 5
     lore:
       - '&fGiáng sét lên mọi kẻ địch'
       - '&ftrong &e%radius% block&f, gây'
@@ -223,6 +233,7 @@ pets:
     # cân bằng: Pika Poison 2 giây (gần như không mất máu) -> Poison I 6 giây (~2 tim), hồi 1 -> 1m15s
     effects: ['poison 1 6']
     cooldown: 75
+    uses: 5
     lore:
       - '&fGây độc mọi kẻ địch trong'
       - '&e%radius% block &ftrong &e6 giây&f.'
@@ -237,6 +248,7 @@ pets:
     size: 1
     block: IRON_BARS
     cooldown: 300
+    uses: 3
     lore:
       - '&fDựng lồng giam kẻ địch gần nhất'
       - '&ftrong &e%radius% block&f, giữ &e%seconds% giây&f.'
@@ -249,6 +261,7 @@ pets:
     # cân bằng: 5 -> 3 giây (mọi kẻ địch trong tầm)
     seconds: 3
     cooldown: 150
+    uses: 2
     lore:
       - '&fGiăng tơ nhện lên mọi kẻ địch'
       - '&ftrong &e%radius% block&f, giữ &e%seconds% giây&f.'
