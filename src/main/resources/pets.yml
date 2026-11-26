@@ -21,13 +21,13 @@ item:
   # Pika không công bố số lần dùng: số tạm, chỉnh theo kinh tế server
   default-uses: 25
   lore-top:
-    - '&7Pet túi đồ'
+    - '&7Bùa'
     - ''
   lore-uses:
     - '&fSố lần dùng: &e%uses%&7/%max_uses%'
   lore-bottom:
     - '&fHồi chiêu: &a%cooldown%'
-    - '&fKhoá pet khác: &6%lock%'
+    - '&fKhoá bùa khác: &6%lock%'
     - ''
     - '&8[&#7CFC9AChuột phải để dùng&8]'
 
@@ -41,12 +41,12 @@ menu:
     - 'OOOOOOO'
     - 'OOOOOOO'
   group: loadout
-  title: 'Pet của bạn'
+  title: 'Bùa của bạn'
   icon:
     material: EGG
-    name: '&#FFD166Pet'
+    name: '&#FFD166Bùa'
     lore:
-      - '&fPet trong túi đồ và'
+      - '&fBùa trong túi đồ và'
       - '&fthời gian hồi chiêu.'
       - ''
       - '&8[&#7CFC9AChuột trái để xem&8]'
@@ -56,10 +56,10 @@ menu:
   locked: '&6%name% &6đang hoạt động: &f%time%'
   empty:
     material: BARRIER
-    name: '&cChưa có pet'
+    name: '&cChưa có bùa'
     lore:
-      - '&7Túi đồ của bạn chưa có pet nào.'
-      - '&7Mở &dPet Box &7để nhận pet.'
+      - '&7Túi đồ của bạn chưa có bùa nào.'
+      - '&7Mở &dHộp Bùa &7để nhận bùa.'
 
 messages:
   # Prefix trước mỗi tin nhắn chat (mặc định giống prefix GenPvP của GenCore). '' = không có prefix
@@ -69,15 +69,15 @@ messages:
   # %name%
   worn-out: '&#FF6B6B✘ %name% &#FF6B6Bđã hết lượt dùng'
   # %seconds%
-  cooldown: '&#FF6B6B✘ Pet đang hồi chiêu. Thử lại sau &f%seconds% giây'
+  cooldown: '&#FF6B6B✘ Bùa đang hồi chiêu. Thử lại sau &f%seconds% giây'
   # %name% pet đang có tác dụng, %seconds%
-  locked: '&#FF6B6B✘ %name% &#FF6B6Bđang có tác dụng, chưa dùng pet khác được. Thử lại sau &f%seconds% giây'
+  locked: '&#FF6B6B✘ %name% &#FF6B6Bđang có tác dụng, chưa dùng bùa khác được. Thử lại sau &f%seconds% giây'
   # %radius%
   no-target: '&#FF6B6B✘ Không có kẻ địch nào đánh được trong &f%radius% &#FF6B6Bblock'
   cc-immune: '&#FF6B6B✘ Kẻ địch quanh đây đang miễn khống chế'
   own-cube: '&#FF6B6B✘ Phải đứng trong Cube của bang mình'
   # %seconds%
-  enemy-cube: '&#FF6B6B✘ Không dùng pet này trong Cube của bang khác được'
+  enemy-cube: '&#FF6B6B✘ Không dùng bùa này trong Cube của bang khác được'
   spawn: '&#FF6B6B✘ Không dùng được kỹ năng này ở spawn'
   # %box% %name%
   box-opened: '&#7CFC9A✔ %box% &#7CFC9Ara &f%name%'
@@ -86,22 +86,22 @@ messages:
 # Pika: Pet Class = 5 Random Pet Box (kits.yml pets), Rotational Gold Shop bán Random Pet Box.
 boxes:
   random:
-    name: '&#FFB3C1&lRandom Pet Box'
+    name: '&#FFB3C1&lHộp Bùa Ngẫu Nhiên'
     material: PINK_SHULKER_BOX
     texture: ''
     rolls: 1
     lore:
       - ''
-      - '&fMở &dhộp pet thần kỳ &fnày để nhận'
-      - '&f1 &dpet ngẫu nhiên&f với sức mạnh riêng.'
+      - '&fMở &dhộp bùa thần kỳ &fnày để nhận'
+      - '&f1 &dbùa ngẫu nhiên&f với sức mạnh riêng.'
       - ''
-      - '&fMỗi pet có số lần dùng giới hạn,'
+      - '&fMỗi bùa có số lần dùng giới hạn,'
       - '&fkỹ năng đặc biệt và thời gian hồi.'
       - ''
       - '&7Liệu bạn có đủ may mắn'
-      - '&7để có bạn đồng hành hiếm, mạnh?'
+      - '&7để có lá bùa hiếm, mạnh?'
       - ''
-      - '&8[&#7CFC9AChuột phải để mở Random Pet Box&8]'
+      - '&8[&#7CFC9AChuột phải để mở Hộp Bùa&8]'
     pets:
       bankrat: 6
       blasttail: 10

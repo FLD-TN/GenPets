@@ -38,7 +38,7 @@ public final class PetsTab implements MenuTab {
         Material m = Material.matchMaterial(cfg().str("menu.icon.material", "EGG"));
         ItemStack it = new ItemStack(m == null ? Material.EGG : m);
         ItemMeta meta = it.getItemMeta();
-        meta.displayName(Text.color(cfg().str("menu.icon.name", "&#FFD166Pet")));
+        meta.displayName(Text.color(cfg().str("menu.icon.name", "&#FFD166Bùa")));
         meta.lore(Text.color(cfg().list("menu.icon.lore")));
         it.setItemMeta(meta);
         return it;
@@ -46,7 +46,7 @@ public final class PetsTab implements MenuTab {
 
     @Override
     public String title(Player viewer) {
-        return cfg().str("menu.title", "Pet của bạn");
+        return cfg().str("menu.title", "Bùa của bạn");
     }
 
     private List<ItemStack> owned(Player viewer) {
@@ -89,7 +89,7 @@ public final class PetsTab implements MenuTab {
             Material m = Material.matchMaterial(cfg().str("menu.empty.material", "BARRIER"));
             ItemStack it = new ItemStack(m == null ? Material.BARRIER : m);
             ItemMeta meta = it.getItemMeta();
-            meta.displayName(Text.color(cfg().str("menu.empty.name", "&cChưa có pet")));
+            meta.displayName(Text.color(cfg().str("menu.empty.name", "&cChưa có bùa")));
             meta.lore(Text.color(cfg().list("menu.empty.lore")));
             it.setItemMeta(meta);
             pane.content(com.dex.gencore.gui.Layout.tab(cfg(), "menu").middle('O'), it, null);

@@ -103,3 +103,38 @@ pets.cloudling.lore~2:
   - '&frồi rơi xuống từ từ.'
   - '&7Không dùng được trong cube kẻ địch.'
 pets.bankrat.multiplier: 5
+item.lore-top~2:
+  - '&7Pet túi đồ'
+  - ''
+item.lore-bottom~2:
+  - '&fHồi chiêu: &a%cooldown%'
+  - '&fKhoá pet khác: &6%lock%'
+  - ''
+  - '&8[&#7CFC9AChuột phải để dùng&8]'
+menu.title~2: 'Pet của bạn'
+menu.icon.name~2: '&#FFD166Pet'
+menu.icon.lore~2:
+  - '&fPet trong túi đồ và'
+  - '&fthời gian hồi chiêu.'
+  - ''
+  - '&8[&#7CFC9AChuột trái để xem&8]'
+menu.empty.name~2: '&cChưa có pet'
+menu.empty.lore~2:
+  - '&7Túi đồ của bạn chưa có pet nào.'
+  - '&7Mở &dPet Box &7để nhận pet.'
+messages.cooldown: '&#FF6B6B✘ Pet đang hồi chiêu. Thử lại sau &f%seconds% giây'
+messages.locked: '&#FF6B6B✘ %name% &#FF6B6Bđang có tác dụng, chưa dùng pet khác được. Thử lại sau &f%seconds% giây'
+messages.enemy-cube~2: '&#FF6B6B✘ Không dùng pet này trong Cube của bang khác được'
+boxes.random.name: '&#FFB3C1&lRandom Pet Box'
+boxes.random.lore~2:
+  - ''
+  - '&fMở &dhộp pet thần kỳ &fnày để nhận'
+  - '&f1 &dpet ngẫu nhiên&f với sức mạnh riêng.'
+  - ''
+  - '&fMỗi pet có số lần dùng giới hạn,'
+  - '&fkỹ năng đặc biệt và thời gian hồi.'
+  - ''
+  - '&7Liệu bạn có đủ may mắn'
+  - '&7để có bạn đồng hành hiếm, mạnh?'
+  - ''
+  - '&8[&#7CFC9AChuột phải để mở Random Pet Box&8]'
