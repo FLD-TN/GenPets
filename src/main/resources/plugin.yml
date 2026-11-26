@@ -3,7 +3,7 @@ version: '${version}'
 main: com.dex.genpets.GenPetsPlugin
 api-version: '1.21'
 author: Dex
-description: GenPvP inventory pets (Pika) - abilities, cooldowns, uses, levels, pet boxes
+description: GenPvP Bùa (inventory pets của Pika) - kỹ năng, hồi chiêu, số lần dùng, Hộp Bùa
 depend: [GenCore]
 
 commands:

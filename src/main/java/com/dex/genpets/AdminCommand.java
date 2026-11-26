@@ -50,7 +50,7 @@ public final class AdminCommand implements TabExecutor {
             }
             case "give", "box" -> {
                 if (a.length < 3) {
-                    say(s, "&#FF6B6B✘ /" + label + " give <người> <pet> [số]  |  /" + label + " box <người> <hộp> [số]");
+                    say(s, "&#FF6B6B✘ /" + label + " give <người> <bùa> [số]  |  /" + label + " box <người> <hộp> [số]");
                     return true;
                 }
                 Player target = Bukkit.getPlayerExact(a[1]);
@@ -81,8 +81,8 @@ public final class AdminCommand implements TabExecutor {
                 say(s, "&#7CFC9A✔ Đã phát &f" + a[2] + " &#7CFC9Acho &f" + target.getName());
             }
             default -> {
-                say(s, "&#FFD166/" + label + " give <người> <pet> [số] &7- phát pet");
-                say(s, "&#FFD166/" + label + " box <người> <hộp> [số] &7- phát Pet Box");
+                say(s, "&#FFD166/" + label + " give <người> <bùa> [số] &7- phát bùa");
+                say(s, "&#FFD166/" + label + " box <người> <hộp> [số] &7- phát Hộp Bùa");
                 say(s, "&#FFD166/" + label + " reload &7- tải lại pets.yml");
             }
         }
