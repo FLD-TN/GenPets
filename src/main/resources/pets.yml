@@ -124,8 +124,8 @@ pets:
     material: RABBIT_SPAWN_EGG
     texture: ''
     ability: drop-boost
-    # cân bằng: Pika x10 -> x5
-    multiplier: 5
+    # cân bằng: Pika x10 -> x7 (chủ server 26/11/2026)
+    multiplier: 7
     seconds: 30
     cooldown: 180
     lore:
