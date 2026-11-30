@@ -55,7 +55,10 @@ public final class PetBoxes implements Listener {
         meta.lore(Text.color(b.list("lore")));
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
         meta.getPersistentDataContainer().set(boxKey, PersistentDataType.STRING, id);
+        // owner 30/11/2026: boxes stack (a shulker box alone does not), so x5 can sit in one crate reward
+        meta.setMaxStackSize(64);
         item.setItemMeta(meta);
+        item.setAmount(Math.max(1, Math.min(64, amount)));
         return item;
     }
 
