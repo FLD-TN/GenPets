@@ -58,7 +58,7 @@ messages:
 boxes:
   random:
     name: '&#FFB3C1&lHộp Bùa Ngẫu Nhiên'
-    material: PINK_SHULKER_BOX
+    material: NOTE_BLOCK
     texture: ''
     rolls: 1
     lore:

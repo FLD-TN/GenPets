@@ -47,8 +47,8 @@ public final class PetBoxes implements Listener {
     public ItemStack item(String id, int amount) {
         Cfg b = box(id);
         if (b == null) return null;
-        Material m = Material.matchMaterial(b.str("material", "PINK_SHULKER_BOX"));
-        ItemStack item = Heads.head(b.str("texture", ""), m == null ? Material.PINK_SHULKER_BOX : m);
+        Material m = Material.matchMaterial(b.str("material", "NOTE_BLOCK"));
+        ItemStack item = Heads.head(b.str("texture", ""), m == null ? Material.NOTE_BLOCK : m);
         item.setAmount(Math.max(1, Math.min(64, amount)));
         ItemMeta meta = item.getItemMeta();
         meta.displayName(Text.color(b.str("name", id)));
