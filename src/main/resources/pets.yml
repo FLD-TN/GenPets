@@ -46,9 +46,10 @@ messages:
   # %radius%
   no-target: '&#FF6B6B✘ Không có kẻ địch nào đánh được trong &f%radius% &#FF6B6Bblock'
   cc-immune: '&#FF6B6B✘ Kẻ địch quanh đây đang miễn khống chế'
-  own-cube: '&#FF6B6B✘ Phải đứng trong Cube của bang mình'
+  own-cube: '&#FF6B6B✘ Phải đứng trong Cube của bang mình mới dùng được &8(&e/banghoi home&8)'
+  need-clan: '&#FF6B6B✘ Bạn chưa có bang hội, cần vào bang mới dùng được bùa này &8(&e/banghoi&8)'
   # %seconds%
-  enemy-cube: '&#FF6B6B✘ Không dùng bùa này trong Cube của bang khác được'
+  enemy-cube: '&#FF6B6B✘ Cube này thuộc về %clan%&#FF6B6B, không dùng bùa này ở đây được &8(&e/banghoi home&8)'
   spawn: '&#FF6B6B✘ Không dùng được kỹ năng này ở spawn'
   # %box% %name%
   box-opened: '&#7CFC9A✔ %box% &#7CFC9Ara &f%name%'

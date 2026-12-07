@@ -315,7 +315,8 @@ public final class PetService implements Listener {
             return;
         }
         if (pet.bool("deny-in-enemy-cube", false) && inEnemyCube(p)) {
-            plugin.send(p, "enemy-cube");
+            UUID cubeClan = GenMenuApi.cubeOwner(p.getLocation());
+            plugin.send(p, "enemy-cube", "clan", cubeClan == null ? "?" : GenMenuApi.clanName(cubeClan));
             error(p);
             return;
         }
@@ -475,7 +476,7 @@ public final class PetService implements Listener {
             case DROP_BOOST -> {
                 UUID clan = GenMenuApi.clanOf(p.getUniqueId());
                 if (clan == null || !clan.equals(GenMenuApi.cubeOwner(at))) {
-                    plugin.send(p, "own-cube");
+                    plugin.send(p, clan == null ? "need-clan" : "own-cube");
                     error(p);
                     return false;
                 }
