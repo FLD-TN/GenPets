@@ -166,3 +166,8 @@ pets.trap-spider.lore~2:
 - '&fGiăng tơ nhện lên mọi kẻ địch'
 - '&ftrong &e%radius% block&f, giữ &e%seconds% giây&f.'
 pets.blasttail.cooldown: 300
+pets.trapjaw.seconds: 6
+pets.trapjaw.size: 1
+pets.trapjaw.lore~2:
+- '&fDựng lồng giam kẻ địch gần nhất'
+- '&ftrong &e%radius% block&f, giữ &e%seconds% giây&f.'

@@ -53,6 +53,7 @@ messages:
   # %seconds%
   enemy-cube: '&#FF6B6B✘ Cube này thuộc về %clan%&#FF6B6B, không dùng bùa này ở đây được &8(&e/banghoi home&8)'
   spawn: '&#FF6B6B✘ Không dùng được kỹ năng này ở spawn'
+  jail-no-room: '&#FF6B6B✘ Không đủ chỗ trống để dựng lồng ở đây'
   jail-blocked: '&#FF6B6B✘ Không dựng lồng ở đây được (spawn, đường đi hoặc Cube đang được bảo vệ)'
   # %box% %name%
   box-opened: '&#7CFC9A✔ %box% &#7CFC9Ara &f%name%'
@@ -223,14 +224,16 @@ pets:
     ability: jail
     radius: 8
     # cân bằng: Pika 15 giây (bị nhốt giữa trận gần như chết) -> 6 giây
-    seconds: 6
-    size: 1
+    # 11/12/2026: nhốt CẢ người dùng và kẻ địch (đấu tay đôi), 8 giây; size = lồng rộng size x size bên trong
+    seconds: 8
+    size: 4
     block: IRON_BARS
     cooldown: 300
     uses: 3
     lore:
-      - '&fDựng lồng giam kẻ địch gần nhất'
-      - '&ftrong &e%radius% block&f, giữ &e%seconds% giây&f.'
+      - '&fNhốt bạn và kẻ địch gần nhất'
+      - '&ftrong &e%radius% block &fvào lồng sắt'
+      - '&fđấu tay đôi trong &e%seconds% giây&f.'
   trap-spider:
     name: '&#8B4513Bùa Mạng Nhện'
     material: SPIDER_SPAWN_EGG

@@ -582,15 +582,21 @@ public final class PetService implements Listener {
                     }
                 }
                 if (target == null) return allImmune(p);
+                // owner 11/12/2026: the user AND the target go into one cage (a short 1v1), size x size inside
                 Material m = Material.matchMaterial(pet.str("block", "IRON_BARS"));
-                int half = Math.max(1, pet.integer("size", 1));
-                Block c = target.getLocation().getBlock();
+                Material cage = m == null ? Material.IRON_BARS : m;
+                int n = Math.max(2, pet.integer("size", 4));
+                Location tl = target.getLocation();
+                int x0 = (int) Math.round((at.getX() + tl.getX()) / 2.0 - n / 2.0);
+                int z0 = (int) Math.round((at.getZ() + tl.getZ()) / 2.0 - n / 2.0);
+                int y0 = tl.getBlockY();
+                org.bukkit.World w = tl.getWorld();
                 List<Block> blocks = new ArrayList<>();
-                for (int dx = -half - 1; dx <= half + 1; dx++) {
-                    for (int dz = -half - 1; dz <= half + 1; dz++) {
-                        boolean wall = Math.abs(dx) == half + 1 || Math.abs(dz) == half + 1;
+                for (int dx = -1; dx <= n; dx++) {
+                    for (int dz = -1; dz <= n; dz++) {
+                        boolean wall = dx == -1 || dx == n || dz == -1 || dz == n;
                         for (int y = -1; y <= 3; y++) {
-                            if (wall || y == -1 || y == 3) blocks.add(c.getRelative(dx, y, dz));
+                            if (wall || y == -1 || y == 3) blocks.add(w.getBlockAt(x0 + dx, y0 + y, z0 + dz));
                         }
                     }
                 }
@@ -604,30 +610,34 @@ public final class PetService implements Listener {
                         return false;
                     }
                 }
+                Location targetSpot = cageSpot(w, x0, y0, z0, n, tl, null);
+                Location userSpot = cageSpot(w, x0, y0, z0, n, at, targetSpot);
+                if (targetSpot == null || userSpot == null) {
+                    plugin.send(p, "jail-no-room");
+                    error(p);
+                    return false;
+                }
                 ccTargets(List.of(target), seconds);
                 hit.clear();
                 hit.add(target);
-                Location centre = c.getLocation().add(0.5, 0, 0.5);
-                centre.setYaw(target.getLocation().getYaw());
-                centre.setPitch(target.getLocation().getPitch());
-                target.teleport(centre);
-                // anyone standing in the wall (other enemies, the user, teammates) is moved just outside so the
-                // cage is closed (owner 11/12/2026); grass / flowers / snow / water are replaced and put back; the
-                // bars cannot be broken; a spot still taken by someone is filled as soon as they leave it
-                Player caged = target;
-                pushOutOfCage(caged, c, half, blocks);
-                Material cage = m == null ? Material.IRON_BARS : m;
+                target.teleport(targetSpot);
+                p.teleport(userSpot);
+                // anyone else standing in the wall is moved just outside so the cage is closed; grass / flowers /
+                // snow / water are replaced and put back; the bars cannot be broken; a spot still taken by someone
+                // is filled as soon as they leave it
+                java.util.Set<Player> inside = java.util.Set.of(p, target);
+                pushOutOfCage(inside, x0 + n / 2.0, z0 + n / 2.0, n / 2.0 + 1, blocks);
                 long ticks = Math.max(1L, Math.round(seconds * 20));
                 List<Block> wanted = new ArrayList<>(blocks);
-                blocks.removeIf(b -> occupied(b, caged));
+                blocks.removeIf(b -> occupied(b, inside));
                 List<Block> placed = GenMenuApi.placeTemporary(p, blocks, cage, ticks, true, true);
                 // placed without physics: bars / panes would stand alone (thin posts, gaps to slip through)
                 for (Block b : placed) connect(b);
                 List<Block> missing = new ArrayList<>(wanted);
                 missing.removeAll(placed);
                 missing.removeIf(b -> !b.getType().isAir() && !b.isReplaceable());
-                if (!missing.isEmpty()) fillLater(p, caged, missing, cage, ticks);
-                target.getWorld().playSound(centre, Sound.BLOCK_IRON_DOOR_CLOSE, 1f, 0.6f);
+                if (!missing.isEmpty()) fillLater(p, inside, missing, cage, ticks);
+                w.playSound(targetSpot, Sound.BLOCK_IRON_DOOR_CLOSE, 1f, 0.6f);
             }
             case WEB -> {
                 List<Block> blocks = new ArrayList<>();
@@ -668,10 +678,42 @@ public final class PetService implements Listener {
     }
 
     /**
+     * Where a player goes inside the cage: their own place pulled inside (0.3 from the bars), else the free inner
+     * cell nearest to it; never the same cell as {@code other}. Null = no room (blocks fill the inside).
+     */
+    private static Location cageSpot(org.bukkit.World w, int x0, int y0, int z0, int n, Location from, Location other) {
+        double x = Math.max(x0 + 0.3, Math.min(x0 + n - 0.3, from.getX()));
+        double z = Math.max(z0 + 0.3, Math.min(z0 + n - 0.3, from.getZ()));
+        Location want = new Location(w, x, y0, z, from.getYaw(), from.getPitch());
+        if (standable(want.getBlock()) && (other == null || !sameCell(want, other))) return want;
+        Location best = null;
+        for (int dx = 0; dx < n; dx++) {
+            for (int dz = 0; dz < n; dz++) {
+                Block b = w.getBlockAt(x0 + dx, y0, z0 + dz);
+                if (!standable(b)) continue;
+                Location l = b.getLocation().add(0.5, 0, 0.5);
+                l.setYaw(from.getYaw());
+                l.setPitch(from.getPitch());
+                if (other != null && sameCell(l, other)) continue;
+                if (best == null || l.distanceSquared(want) < best.distanceSquared(want)) best = l;
+            }
+        }
+        return best;
+    }
+
+    private static boolean standable(Block feet) {
+        return feet.isPassable() && feet.getRelative(0, 1, 0).isPassable();
+    }
+
+    private static boolean sameCell(Location a, Location b) {
+        return a.getBlockX() == b.getBlockX() && a.getBlockZ() == b.getBlockZ();
+    }
+
+    /**
      * Cage spots still taken by a player (no free place to move them to): checked every 5 ticks and filled once
      * free, until the cage ends.
      */
-    private void fillLater(Player owner, Player caged, List<Block> missing, Material cage, long ticks) {
+    private void fillLater(Player owner, java.util.Set<Player> inside, List<Block> missing, Material cage, long ticks) {
         long end = System.currentTimeMillis() + ticks * 50L;
         org.bukkit.Bukkit.getScheduler().runTaskTimer(plugin, task -> {
             long left = (end - System.currentTimeMillis()) / 50L;
@@ -680,29 +722,33 @@ public final class PetService implements Listener {
                 return;
             }
             List<Block> free = new ArrayList<>();
-            for (Block b : missing) if (!occupied(b, caged)) free.add(b);
+            for (Block b : missing) if (!occupied(b, inside)) free.add(b);
             if (free.isEmpty()) return;
             List<Block> placed = GenMenuApi.placeTemporary(owner, free, cage, left, true, true);
             missing.removeAll(free);
             for (Block b : placed) {
                 connect(b);
                 for (org.bukkit.block.BlockFace f : SIDES) {
-                    Block n = b.getRelative(f);
-                    if (n.getType() == cage) connect(n);
+                    Block nb = b.getRelative(f);
+                    if (nb.getType() == cage) connect(nb);
                 }
             }
         }, 5L, 5L);
     }
 
     /**
-     * Players (not the caged one) standing where the cage is built go just outside it, the same side they stood on;
-     * when there is no free place there they stay and their spot is filled once they leave ({@link #fillLater}).
+     * Players not in {@code inside} standing where the cage is built go just outside it, the same side they stood
+     * on ({@code edge} = centre to the outer side of the bars); when there is no free place there they stay and
+     * their spot is filled once they leave ({@link #fillLater}).
      */
-    private static void pushOutOfCage(Player caged, Block c, int half, List<Block> blocks) {
-        Location mid = c.getLocation().add(0.5, 0, 0.5);
-        for (Player o : c.getWorld().getNearbyPlayers(mid, half + 5)) {
-            if (o.equals(caged) || o.isDead()
-                    || o.getGameMode() == GameMode.SPECTATOR) continue;
+    private static void pushOutOfCage(java.util.Set<Player> inside, double cx, double cz, double edge,
+                                      List<Block> blocks) {
+        if (blocks.isEmpty()) return;
+        Block any = blocks.get(0);
+        int y0 = any.getY() + 1;
+        Location mid = new Location(any.getWorld(), cx, y0, cz);
+        for (Player o : any.getWorld().getNearbyPlayers(mid, edge + 5)) {
+            if (inside.contains(o) || o.isDead() || o.getGameMode() == GameMode.SPECTATOR) continue;
             BoundingBox ob = o.getBoundingBox();
             boolean inWall = false;
             for (Block b : blocks) {
@@ -713,23 +759,21 @@ public final class PetService implements Listener {
             }
             if (!inWall) continue;
             Location at = o.getLocation();
-            double dx = at.getX() - mid.getX();
-            double dz = at.getZ() - mid.getZ();
+            double dx = at.getX() - cx;
+            double dz = at.getZ() - cz;
             double far = Math.max(Math.abs(dx), Math.abs(dz));
             if (far < 0.05) {
                 dx = 1;
                 dz = 0;
                 far = 1;
             }
-            // square distance half + 2 from the centre = outside the wall ring on both axes
-            double k = (half + 2) / far;
-            double y = at.getY() >= c.getY() + 3 ? c.getY() + 4 : at.getY();
-            Location dest = new Location(c.getWorld(), mid.getX() + dx * k, y, mid.getZ() + dz * k,
-                    at.getYaw(), at.getPitch());
+            // square distance past the bars = outside the wall ring on both axes
+            double k = (edge + 0.5) / far;
+            double y = at.getY() >= y0 + 3 ? y0 + 4 : at.getY();
+            Location dest = new Location(any.getWorld(), cx + dx * k, y, cz + dz * k, at.getYaw(), at.getPitch());
             for (int up = 0; up <= 3; up++) {
                 Location tryAt = dest.clone().add(0, up, 0);
-                Block feet = tryAt.getBlock();
-                if (feet.isPassable() && feet.getRelative(0, 1, 0).isPassable() && clearPath(at, tryAt)) {
+                if (standable(tryAt.getBlock()) && clearPath(at, tryAt)) {
                     o.teleport(tryAt);
                     break;
                 }
@@ -746,11 +790,11 @@ public final class PetService implements Listener {
         return a.getWorld().rayTraceBlocks(a, d.normalize(), len, org.bukkit.FluidCollisionMode.NEVER, true) == null;
     }
 
-    /** A player other than {@code except} stands in this block. */
-    private static boolean occupied(Block b, Player except) {
+    /** A player not in {@code inside} stands in this block. */
+    private static boolean occupied(Block b, java.util.Set<Player> inside) {
         BoundingBox box = BoundingBox.of(b);
         for (Player o : b.getWorld().getNearbyPlayers(b.getLocation().add(0.5, 0.5, 0.5), 3)) {
-            if (!o.equals(except) && o.getBoundingBox().overlaps(box)) return true;
+            if (!inside.contains(o) && o.getBoundingBox().overlaps(box)) return true;
         }
         return false;
     }
