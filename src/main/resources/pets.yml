@@ -53,6 +53,7 @@ messages:
   # %seconds%
   enemy-cube: '&#FF6B6B✘ Cube này thuộc về %clan%&#FF6B6B, không dùng bùa này ở đây được &8(&e/banghoi home&8)'
   spawn: '&#FF6B6B✘ Không dùng được kỹ năng này ở spawn'
+  jail-blocked: '&#FF6B6B✘ Không dựng lồng ở đây được (spawn, đường đi hoặc Cube đang được bảo vệ)'
   # %box% %name%
   box-opened: '&#7CFC9A✔ %box% &#7CFC9Ara &f%name%'
 

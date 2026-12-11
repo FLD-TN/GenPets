@@ -582,9 +582,6 @@ public final class PetService implements Listener {
                     }
                 }
                 if (target == null) return allImmune(p);
-                ccTargets(List.of(target), seconds);
-                hit.clear();
-                hit.add(target);
                 Material m = Material.matchMaterial(pet.str("block", "IRON_BARS"));
                 int half = Math.max(1, pet.integer("size", 1));
                 Block c = target.getLocation().getBlock();
@@ -597,21 +594,39 @@ public final class PetService implements Listener {
                         }
                     }
                 }
+                // a cage with a hole is no cage: where part of it cannot be built (spawn, roads, a cube that
+                // cannot be raided now) the bùa is not used (no cooldown, no use spent)
+                for (Block b : blocks) {
+                    boolean needed = b.getType().isAir() || b.isReplaceable();
+                    if (needed && !GenMenuApi.temporaryAllowed(p, b)) {
+                        plugin.send(p, "jail-blocked");
+                        error(p);
+                        return false;
+                    }
+                }
+                ccTargets(List.of(target), seconds);
+                hit.clear();
+                hit.add(target);
                 Location centre = c.getLocation().add(0.5, 0, 0.5);
                 centre.setYaw(target.getLocation().getYaw());
                 centre.setPitch(target.getLocation().getPitch());
                 target.teleport(centre);
-                // other enemies standing in the wall are pushed out so the cage stays closed (owner 11/12/2026);
-                // the user, teammates and allies are never built in: those blocks are left out
+                // anyone standing in the wall (other enemies, the user, teammates) is moved just outside so the
+                // cage is closed (owner 11/12/2026); grass / flowers / snow / water are replaced and put back; the
+                // bars cannot be broken; a spot still taken by someone is filled as soon as they leave it
                 Player caged = target;
-                pushOutOfCage(p, caged, c, half, blocks);
-                blocks.removeIf(b -> occupied(b, caged));
+                pushOutOfCage(caged, c, half, blocks);
                 Material cage = m == null ? Material.IRON_BARS : m;
-                List<Block> air = new ArrayList<>();
-                for (Block b : blocks) if (b.getType().isAir()) air.add(b);
-                GenMenuApi.placeTemporary(p, blocks, cage, (int) Math.ceil(seconds));
+                long ticks = Math.max(1L, Math.round(seconds * 20));
+                List<Block> wanted = new ArrayList<>(blocks);
+                blocks.removeIf(b -> occupied(b, caged));
+                List<Block> placed = GenMenuApi.placeTemporary(p, blocks, cage, ticks, true, true);
                 // placed without physics: bars / panes would stand alone (thin posts, gaps to slip through)
-                for (Block b : air) if (b.getType() == cage) connect(b);
+                for (Block b : placed) connect(b);
+                List<Block> missing = new ArrayList<>(wanted);
+                missing.removeAll(placed);
+                missing.removeIf(b -> !b.getType().isAir() && !b.isReplaceable());
+                if (!missing.isEmpty()) fillLater(p, caged, missing, cage, ticks);
                 target.getWorld().playSound(centre, Sound.BLOCK_IRON_DOOR_CLOSE, 1f, 0.6f);
             }
             case WEB -> {
@@ -652,24 +667,46 @@ public final class PetService implements Listener {
         b.setBlockData(mf, false);
     }
 
-    /** The user, a teammate or an ally of the user. */
-    private static boolean friendOf(Player p, Player o) {
-        return o.equals(p) || GenMenuApi.friendly(GenMenuApi.clanOf(p.getUniqueId()), GenMenuApi.clanOf(o.getUniqueId()));
+    /**
+     * Cage spots still taken by a player (no free place to move them to): checked every 5 ticks and filled once
+     * free, until the cage ends.
+     */
+    private void fillLater(Player owner, Player caged, List<Block> missing, Material cage, long ticks) {
+        long end = System.currentTimeMillis() + ticks * 50L;
+        org.bukkit.Bukkit.getScheduler().runTaskTimer(plugin, task -> {
+            long left = (end - System.currentTimeMillis()) / 50L;
+            if (left <= 2 || missing.isEmpty() || !owner.isOnline()) {
+                task.cancel();
+                return;
+            }
+            List<Block> free = new ArrayList<>();
+            for (Block b : missing) if (!occupied(b, caged)) free.add(b);
+            if (free.isEmpty()) return;
+            List<Block> placed = GenMenuApi.placeTemporary(owner, free, cage, left, true, true);
+            missing.removeAll(free);
+            for (Block b : placed) {
+                connect(b);
+                for (org.bukkit.block.BlockFace f : SIDES) {
+                    Block n = b.getRelative(f);
+                    if (n.getType() == cage) connect(n);
+                }
+            }
+        }, 5L, 5L);
     }
 
     /**
-     * Enemies (not the caged one) standing where the cage is built go just outside it, the same side they stood on;
-     * when there is no free place there they stay and their blocks are left out (see {@link #occupied}).
+     * Players (not the caged one) standing where the cage is built go just outside it, the same side they stood on;
+     * when there is no free place there they stay and their spot is filled once they leave ({@link #fillLater}).
      */
-    private static void pushOutOfCage(Player user, Player caged, Block c, int half, List<Block> blocks) {
+    private static void pushOutOfCage(Player caged, Block c, int half, List<Block> blocks) {
         Location mid = c.getLocation().add(0.5, 0, 0.5);
         for (Player o : c.getWorld().getNearbyPlayers(mid, half + 5)) {
-            if (o.equals(caged) || friendOf(user, o) || o.isDead()
+            if (o.equals(caged) || o.isDead()
                     || o.getGameMode() == GameMode.SPECTATOR) continue;
             BoundingBox ob = o.getBoundingBox();
             boolean inWall = false;
             for (Block b : blocks) {
-                if (b.getType().isAir() && BoundingBox.of(b).overlaps(ob)) {
+                if ((b.getType().isAir() || b.isReplaceable()) && BoundingBox.of(b).overlaps(ob)) {
                     inWall = true;
                     break;
                 }
