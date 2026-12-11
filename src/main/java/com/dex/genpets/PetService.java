@@ -326,12 +326,6 @@ public final class PetService implements Listener {
             error(p);
             return;
         }
-        long frozen = frozenLeft(p);
-        if (ability == Ability.LAUNCH && frozen > 0) {
-            plugin.send(p, "frozen", "seconds", frozen);
-            error(p);
-            return;
-        }
         if (pet.bool("deny-in-enemy-cube", false) && inEnemyCube(p)) {
             UUID cubeClan = GenMenuApi.cubeOwner(p.getLocation());
             plugin.send(p, "enemy-cube", "clan", cubeClan == null ? "?" : GenMenuApi.clanName(cubeClan));
@@ -610,15 +604,27 @@ public final class PetService implements Listener {
                 // never build the cage inside another player (the user / teammates standing next to the target)
                 Player caged = target;
                 blocks.removeIf(b -> occupied(b, caged));
-                GenMenuApi.placeTemporary(p, blocks, m == null ? Material.IRON_BARS : m, (int) Math.ceil(seconds));
+                Material cage = m == null ? Material.IRON_BARS : m;
+                List<Block> air = new ArrayList<>();
+                for (Block b : blocks) if (b.getType().isAir()) air.add(b);
+                GenMenuApi.placeTemporary(p, blocks, cage, (int) Math.ceil(seconds));
+                // placed without physics: bars / panes would stand alone (thin posts, gaps to slip through)
+                for (Block b : air) if (b.getType() == cage) connect(b);
                 target.getWorld().playSound(centre, Sound.BLOCK_IRON_DOOR_CLOSE, 1f, 0.6f);
             }
             case WEB -> {
                 List<Block> blocks = new ArrayList<>();
                 for (Player o : list) {
-                    Block feet = o.getLocation().getBlock();
-                    blocks.add(feet);
-                    blocks.add(feet.getRelative(0, 1, 0));
+                    // 2x2, 2 high: the 4 columns nearest the player's position (owner 11/12/2026, was 1x1)
+                    Location l = o.getLocation();
+                    Block feet = l.getBlock();
+                    int sx = l.getX() - Math.floor(l.getX()) < 0.5 ? -1 : 1;
+                    int sz = l.getZ() - Math.floor(l.getZ()) < 0.5 ? -1 : 1;
+                    for (int[] d : new int[][]{{0, 0}, {sx, 0}, {0, sz}, {sx, sz}}) {
+                        Block b = feet.getRelative(d[0], 0, d[1]);
+                        blocks.add(b);
+                        blocks.add(b.getRelative(0, 1, 0));
+                    }
                 }
                 GenMenuApi.placeTemporary(p, blocks, Material.COBWEB, (int) Math.ceil(seconds));
                 p.getWorld().playSound(at, Sound.ENTITY_SPIDER_AMBIENT, 1f, 0.8f);
@@ -626,6 +632,22 @@ public final class PetService implements Listener {
         }
         for (Player o : hit) GenMenuApi.combatHit(p, o);
         return true;
+    }
+
+    private static final org.bukkit.block.BlockFace[] SIDES = {org.bukkit.block.BlockFace.NORTH,
+            org.bukkit.block.BlockFace.EAST, org.bukkit.block.BlockFace.SOUTH, org.bukkit.block.BlockFace.WEST};
+
+    /** Joins an iron bar / pane to the bars, panes and solid blocks beside it, like a placed one. */
+    private static void connect(Block b) {
+        if (!(b.getBlockData() instanceof org.bukkit.block.data.MultipleFacing mf)) return;
+        for (org.bukkit.block.BlockFace f : SIDES) {
+            if (!mf.getAllowedFaces().contains(f)) continue;
+            Block n = b.getRelative(f);
+            boolean join = n.getBlockData() instanceof org.bukkit.block.data.MultipleFacing
+                    || n.getType().isOccluding();
+            mf.setFace(f, join);
+        }
+        b.setBlockData(mf, false);
     }
 
     /** A player other than {@code except} stands in this block. */

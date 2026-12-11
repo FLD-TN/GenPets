@@ -152,3 +152,16 @@ pets.trap-spider.name: '&#8B4513Trap Spider'
 boxes.random.material: 'PINK_SHULKER_BOX'
 messages.own-cube~2: '&#FF6B6B✘ Phải đứng trong Cube của bang mình'
 messages.enemy-cube~3: '&#FF6B6B✘ Không dùng bùa này trong Cube của bang khác được'
+# buff 11/12/2026: số cũ còn y nguyên trên server thì dùng số mới của jar
+pets.blazehound.seconds: 6
+pets.blazehound.cooldown: 180
+pets.thunderfox.damage: 4
+pets.thunderfox.seconds: 3
+pets.toxifly.effects: ['poison 1 6']
+pets.toxifly.cooldown: 75
+pets.toxifly.lore~2:
+- '&fGây độc mọi kẻ địch trong'
+- '&e%radius% block &ftrong &e6 giây&f.'
+pets.trap-spider.lore~2:
+- '&fGiăng tơ nhện lên mọi kẻ địch'
+- '&ftrong &e%radius% block&f, giữ &e%seconds% giây&f.'

@@ -53,8 +53,6 @@ messages:
   # %seconds%
   enemy-cube: '&#FF6B6B✘ Cube này thuộc về %clan%&#FF6B6B, không dùng bùa này ở đây được &8(&e/banghoi home&8)'
   spawn: '&#FF6B6B✘ Không dùng được kỹ năng này ở spawn'
-  # %seconds%
-  frozen: '&#FF6B6B✘ Bạn đang bị đóng băng, chưa dùng bùa này được. Thử lại sau &f%seconds% giây'
   # %box% %name%
   box-opened: '&#7CFC9A✔ %box% &#7CFC9Ara &f%name%'
 
@@ -129,9 +127,10 @@ pets:
     texture: ''
     ability: ignite
     # cân bằng: Pika 10 block 10 giây (lửa bỏ qua giáp: ~5 tim lên mọi kẻ địch) -> 8 block 6 giây
+    # buff 11/12/2026: cháy 6 -> 8 giây (~4 tim), hồi 3m -> 2m30s
     radius: 8
-    seconds: 6
-    cooldown: 180
+    seconds: 8
+    cooldown: 150
     uses: 4
     lore:
       - '&fĐốt cháy mọi kẻ địch trong'
@@ -191,9 +190,10 @@ pets:
     texture: ''
     ability: lightning
     # cân bằng: Pika 10 block / 45 giây (2 tim + cháy lên mọi kẻ địch, quá dày) -> 8 block / 1m30s, cháy 3 giây
+    # buff 11/12/2026: 2 -> 3 tim (trước giáp), cháy 3 -> 4 giây
     radius: 8
-    damage: 4
-    seconds: 3
+    damage: 6
+    seconds: 4
     cooldown: 90
     uses: 5
     lore:
@@ -207,12 +207,13 @@ pets:
     ability: enemy-effect
     radius: 8
     # cân bằng: Pika Poison 2 giây (gần như không mất máu) -> Poison I 6 giây (~2 tim), hồi 1 -> 1m15s
-    effects: ['poison 1 6']
-    cooldown: 75
+    # buff 11/12/2026: Poison II 4 giây (~3 tim, độc không giết được), hồi 1m15s -> 1m
+    effects: ['poison 2 4']
+    cooldown: 60
     uses: 5
     lore:
       - '&fGây độc mọi kẻ địch trong'
-      - '&e%radius% block &ftrong &e6 giây&f.'
+      - '&e%radius% block &ftrong &e4 giây&f.'
   trapjaw:
     name: '&#C0C0C0Bùa Lồng Sắt'
     material: WOLF_SPAWN_EGG
@@ -239,5 +240,5 @@ pets:
     cooldown: 150
     uses: 2
     lore:
-      - '&fGiăng tơ nhện lên mọi kẻ địch'
+      - '&fGiăng tơ nhện 2x2 lên mọi kẻ địch'
       - '&ftrong &e%radius% block&f, giữ &e%seconds% giây&f.'
