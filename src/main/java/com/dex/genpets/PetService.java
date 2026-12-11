@@ -601,8 +601,10 @@ public final class PetService implements Listener {
                 centre.setYaw(target.getLocation().getYaw());
                 centre.setPitch(target.getLocation().getPitch());
                 target.teleport(centre);
-                // never build the cage inside another player (the user / teammates standing next to the target)
+                // other enemies standing in the wall are pushed out so the cage stays closed (owner 11/12/2026);
+                // the user, teammates and allies are never built in: those blocks are left out
                 Player caged = target;
+                pushOutOfCage(p, caged, c, half, blocks);
                 blocks.removeIf(b -> occupied(b, caged));
                 Material cage = m == null ? Material.IRON_BARS : m;
                 List<Block> air = new ArrayList<>();
@@ -648,6 +650,63 @@ public final class PetService implements Listener {
             mf.setFace(f, join);
         }
         b.setBlockData(mf, false);
+    }
+
+    /** The user, a teammate or an ally of the user. */
+    private static boolean friendOf(Player p, Player o) {
+        return o.equals(p) || GenMenuApi.friendly(GenMenuApi.clanOf(p.getUniqueId()), GenMenuApi.clanOf(o.getUniqueId()));
+    }
+
+    /**
+     * Enemies (not the caged one) standing where the cage is built go just outside it, the same side they stood on;
+     * when there is no free place there they stay and their blocks are left out (see {@link #occupied}).
+     */
+    private static void pushOutOfCage(Player user, Player caged, Block c, int half, List<Block> blocks) {
+        Location mid = c.getLocation().add(0.5, 0, 0.5);
+        for (Player o : c.getWorld().getNearbyPlayers(mid, half + 5)) {
+            if (o.equals(caged) || friendOf(user, o) || o.isDead()
+                    || o.getGameMode() == GameMode.SPECTATOR) continue;
+            BoundingBox ob = o.getBoundingBox();
+            boolean inWall = false;
+            for (Block b : blocks) {
+                if (b.getType().isAir() && BoundingBox.of(b).overlaps(ob)) {
+                    inWall = true;
+                    break;
+                }
+            }
+            if (!inWall) continue;
+            Location at = o.getLocation();
+            double dx = at.getX() - mid.getX();
+            double dz = at.getZ() - mid.getZ();
+            double far = Math.max(Math.abs(dx), Math.abs(dz));
+            if (far < 0.05) {
+                dx = 1;
+                dz = 0;
+                far = 1;
+            }
+            // square distance half + 2 from the centre = outside the wall ring on both axes
+            double k = (half + 2) / far;
+            double y = at.getY() >= c.getY() + 3 ? c.getY() + 4 : at.getY();
+            Location dest = new Location(c.getWorld(), mid.getX() + dx * k, y, mid.getZ() + dz * k,
+                    at.getYaw(), at.getPitch());
+            for (int up = 0; up <= 3; up++) {
+                Location tryAt = dest.clone().add(0, up, 0);
+                Block feet = tryAt.getBlock();
+                if (feet.isPassable() && feet.getRelative(0, 1, 0).isPassable() && clearPath(at, tryAt)) {
+                    o.teleport(tryAt);
+                    break;
+                }
+            }
+        }
+    }
+
+    /** No block between the two places (chest height): never push anyone through a wall. */
+    private static boolean clearPath(Location from, Location to) {
+        Location a = from.clone().add(0, 1, 0);
+        Vector d = to.clone().add(0, 1, 0).toVector().subtract(a.toVector());
+        double len = d.length();
+        if (len < 0.01) return true;
+        return a.getWorld().rayTraceBlocks(a, d.normalize(), len, org.bukkit.FluidCollisionMode.NEVER, true) == null;
     }
 
     /** A player other than {@code except} stands in this block. */
