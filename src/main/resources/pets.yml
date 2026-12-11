@@ -116,7 +116,8 @@ pets:
     ability: knockback
     radius: 6
     power: 1.6
-    cooldown: 300
+    # 11/12/2026: hồi 5m -> 3m
+    cooldown: 180
     uses: 2
     lore:
       - '&fĐẩy lùi mọi kẻ địch'

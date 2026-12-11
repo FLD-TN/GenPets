@@ -165,3 +165,4 @@ pets.toxifly.lore~2:
 pets.trap-spider.lore~2:
 - '&fGiăng tơ nhện lên mọi kẻ địch'
 - '&ftrong &e%radius% block&f, giữ &e%seconds% giây&f.'
+pets.blasttail.cooldown: 300
