@@ -13,6 +13,9 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Registry;
 import org.bukkit.Sound;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -22,9 +25,11 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockDispenseEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -32,6 +37,7 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
@@ -102,11 +108,16 @@ public final class PetService implements Listener {
     private final Map<UUID, Long> ccImmune = new HashMap<>();
     /** cube -> [multiplier, until ms] of a Bankrat. */
     private final Map<CubePos, double[]> boosts = new HashMap<>();
+    /** player -> end of a Bùa Băng freeze (ms). */
+    private final Map<UUID, Long> frozenUntil = new HashMap<>();
+    /** Bùa Băng: speed / jump attribute modifier (transient, never saved in player data). */
+    private final NamespacedKey freezeKey;
 
     public PetService(GenPetsPlugin plugin) {
         this.plugin = plugin;
         this.idKey = new NamespacedKey(plugin, "pet");
         this.usesKey = new NamespacedKey(plugin, "uses");
+        this.freezeKey = new NamespacedKey(plugin, "freeze");
     }
 
     private Cfg cfg() {
@@ -247,11 +258,11 @@ public final class PetService implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onUse(PlayerInteractEvent event) {
-        if (event.getHand() != EquipmentSlot.HAND) return;
         ItemStack item = event.getItem();
         if (!isPet(item)) return;
-        // spawn eggs / heads never do their vanilla thing
+        // spawn eggs / heads never do their vanilla thing, in the off hand too (spawned mobs, spawner type change)
         event.setCancelled(true);
+        if (event.getHand() != EquipmentSlot.HAND) return;
         Action a = event.getAction();
         if (a != Action.RIGHT_CLICK_AIR && a != Action.RIGHT_CLICK_BLOCK) return;
         use(event.getPlayer(), item);
@@ -274,6 +285,7 @@ public final class PetService implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
+        unfreeze(event.getPlayer());
         long now = System.currentTimeMillis();
         cooldowns.values().removeIf(until -> until <= now);
         lockUntil.values().removeIf(until -> until <= now);
@@ -314,6 +326,12 @@ public final class PetService implements Listener {
             error(p);
             return;
         }
+        long frozen = frozenLeft(p);
+        if (ability == Ability.LAUNCH && frozen > 0) {
+            plugin.send(p, "frozen", "seconds", frozen);
+            error(p);
+            return;
+        }
         if (pet.bool("deny-in-enemy-cube", false) && inEnemyCube(p)) {
             UUID cubeClan = GenMenuApi.cubeOwner(p.getLocation());
             plugin.send(p, "enemy-cube", "clan", cubeClan == null ? "?" : GenMenuApi.clanName(cubeClan));
@@ -346,10 +364,17 @@ public final class PetService implements Listener {
         }
     }
 
+    @EventHandler
+    public void onDeath(PlayerDeathEvent event) {
+        unfreeze(event.getPlayer());
+    }
+
     /** Coming back during a cooldown: the bars again (cooldowns are kept while the server runs). */
     @EventHandler
     public void onJoinShow(org.bukkit.event.player.PlayerJoinEvent event) {
         Player p = event.getPlayer();
+        // never keep a freeze from before (crash / old jar)
+        unfreeze(p);
         org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (p.isOnline()) showCooldowns(p);
         }, 20L);
@@ -387,10 +412,14 @@ public final class PetService implements Listener {
         List<Player> out = new ArrayList<>();
         UUID clan = GenMenuApi.clanOf(p.getUniqueId());
         double r2 = radius * radius;
+        boolean los = cfg().bool("rules.line-of-sight", true);
         for (Player o : p.getWorld().getPlayers()) {
             if (o.equals(p) || o.isDead() || o.getGameMode() == GameMode.CREATIVE
                     || o.getGameMode() == GameMode.SPECTATOR) continue;
             if (o.getLocation().distanceSquared(p.getLocation()) > r2) continue;
+            if (!p.canSee(o)) continue;
+            // no hits through walls / floors into a base (rules.line-of-sight)
+            if (los && !p.hasLineOfSight(o)) continue;
             if (GenMenuApi.friendly(clan, GenMenuApi.clanOf(o.getUniqueId()))) continue;
             if (!GenMenuApi.pvpAllowed(p, o)) continue;
             out.add(o);
@@ -511,9 +540,8 @@ public final class PetService implements Listener {
             case FREEZE -> {
                 int ticks = (int) (seconds * 20);
                 for (Player o : list) {
-                    o.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, ticks, 6));
-                    // jump boost 250 (negative) = no jumping
-                    o.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, ticks, 250));
+                    // speed + jump attributes x0 (old: Jump Boost 250 = jump x25 since 1.20.5, players flew up)
+                    freeze(o, ticks);
                     o.setFreezeTicks(Math.max(o.getFreezeTicks(), o.getMaxFreezeTicks() + ticks));
                     o.getWorld().spawnParticle(Particle.SNOWFLAKE, o.getLocation().add(0, 1, 0), 30, 0.4, 0.8, 0.4, 0.01);
                 }
@@ -579,6 +607,9 @@ public final class PetService implements Listener {
                 centre.setYaw(target.getLocation().getYaw());
                 centre.setPitch(target.getLocation().getPitch());
                 target.teleport(centre);
+                // never build the cage inside another player (the user / teammates standing next to the target)
+                Player caged = target;
+                blocks.removeIf(b -> occupied(b, caged));
                 GenMenuApi.placeTemporary(p, blocks, m == null ? Material.IRON_BARS : m, (int) Math.ceil(seconds));
                 target.getWorld().playSound(centre, Sound.BLOCK_IRON_DOOR_CLOSE, 1f, 0.6f);
             }
@@ -595,6 +626,59 @@ public final class PetService implements Listener {
         }
         for (Player o : hit) GenMenuApi.combatHit(p, o);
         return true;
+    }
+
+    /** A player other than {@code except} stands in this block. */
+    private static boolean occupied(Block b, Player except) {
+        BoundingBox box = BoundingBox.of(b);
+        for (Player o : b.getWorld().getNearbyPlayers(b.getLocation().add(0.5, 0.5, 0.5), 3)) {
+            if (!o.equals(except) && o.getBoundingBox().overlaps(box)) return true;
+        }
+        return false;
+    }
+
+    // ------------------------------------------------------------------ freeze
+
+    /** Seconds the player stays frozen by a Bùa Băng (0 = free). */
+    public long frozenLeft(Player p) {
+        return left(frozenUntil.get(p.getUniqueId()));
+    }
+
+    /** No walking, no jumping for {@code ticks}: speed and jump strength x0, gliding stops. Milk cannot clear it. */
+    private void freeze(Player o, int ticks) {
+        UUID id = o.getUniqueId();
+        frozenUntil.merge(id, System.currentTimeMillis() + ticks * 50L, Math::max);
+        modifier(o, Attribute.MOVEMENT_SPEED, true);
+        modifier(o, Attribute.JUMP_STRENGTH, true);
+        if (o.isGliding()) o.setGliding(false);
+        org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            Long until = frozenUntil.get(id);
+            if (until != null && until > System.currentTimeMillis()) return;
+            Player now = org.bukkit.Bukkit.getPlayer(id);
+            if (now != null) unfreeze(now);
+            else frozenUntil.remove(id);
+        }, ticks + 1L);
+    }
+
+    void unfreeze(Player o) {
+        frozenUntil.remove(o.getUniqueId());
+        modifier(o, Attribute.MOVEMENT_SPEED, false);
+        modifier(o, Attribute.JUMP_STRENGTH, false);
+    }
+
+    /** Plugin disable: nobody stays frozen. */
+    public void unfreezeAll() {
+        for (Player o : org.bukkit.Bukkit.getOnlinePlayers()) unfreeze(o);
+    }
+
+    private void modifier(Player o, Attribute attribute, boolean on) {
+        AttributeInstance ai = o.getAttribute(attribute);
+        if (ai == null) return;
+        if (ai.getModifier(freezeKey) != null) ai.removeModifier(freezeKey);
+        if (on) {
+            ai.addTransientModifier(new AttributeModifier(freezeKey, -1,
+                    AttributeModifier.Operation.MULTIPLY_SCALAR_1, EquipmentSlotGroup.ANY));
+        }
     }
 
     /** Bankrat: drops multiplier of every cube that has one (GenCore asks once per drop round). */

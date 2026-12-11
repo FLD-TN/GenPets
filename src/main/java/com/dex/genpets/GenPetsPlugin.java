@@ -38,6 +38,7 @@ public final class GenPetsPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (pets != null) pets.unfreezeAll();
         try {
             GenMenuApi.libraryItems("pets", null);
         } catch (RuntimeException ignored) {

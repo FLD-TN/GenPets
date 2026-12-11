@@ -16,6 +16,8 @@ rules:
   min-lock-seconds: 5
   # Sau khi bị đóng băng / nhốt lồng / dính mạng nhện: miễn 3 thứ đó thêm ngần này giây (không bị team nối khống chế)
   cc-immunity-seconds: 8
+  # true = bùa đánh địch chỉ trúng người mình nhìn thấy được (không xuyên tường / sàn vào căn cứ)
+  line-of-sight: true
 
 item:
   name: '%name%'
@@ -51,6 +53,8 @@ messages:
   # %seconds%
   enemy-cube: '&#FF6B6B✘ Cube này thuộc về %clan%&#FF6B6B, không dùng bùa này ở đây được &8(&e/banghoi home&8)'
   spawn: '&#FF6B6B✘ Không dùng được kỹ năng này ở spawn'
+  # %seconds%
+  frozen: '&#FF6B6B✘ Bạn đang bị đóng băng, chưa dùng bùa này được. Thử lại sau &f%seconds% giây'
   # %box% %name%
   box-opened: '&#7CFC9A✔ %box% &#7CFC9Ara &f%name%'
 
